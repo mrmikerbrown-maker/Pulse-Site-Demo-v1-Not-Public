@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-27T16:37:57Z",
+ "generated": "2026-11-28T16:18:07Z",
  "demo": false,
  "schema": 3,
  "history_years": 10,
@@ -153,7 +153,7 @@
      }
     ],
     "ago": null,
-    "kept": false,
+    "kept": true,
     "stale": false
    },
    "growth": {
@@ -192,7 +192,7 @@
      "label": "Q3 2025",
      "value": 0.96
     },
-    "kept": false,
+    "kept": true,
     "stale": false
    },
    "rate": {
@@ -2218,7 +2218,7 @@
       }
      ]
     },
-    "kept": false
+    "kept": true
    },
    "score": 1.0,
    "verdict": "warm"
@@ -4649,7 +4649,7 @@
      "label": "Jul 2025",
      "value": 4.8
     },
-    "kept": false,
+    "kept": true,
     "stale": false
    },
    "growth": {
@@ -4688,7 +4688,7 @@
      "label": "Q3 2025",
      "value": 0.18
     },
-    "kept": false,
+    "kept": true,
     "stale": false
    },
    "rate": {
@@ -6724,7 +6724,7 @@
       }
      ]
     },
-    "kept": false
+    "kept": true
    },
    "score": 1.0,
    "verdict": "warm"
@@ -6891,7 +6891,7 @@
      "label": "Sep 2025",
      "value": 2.6
     },
-    "kept": false,
+    "kept": true,
     "stale": false
    },
    "growth": {
@@ -6930,7 +6930,7 @@
      "label": "Q3 2025",
      "value": -0.38
     },
-    "kept": false,
+    "kept": true,
     "stale": false
    },
    "rate": {
@@ -8929,7 +8929,7 @@
       }
      ]
     },
-    "kept": false
+    "kept": true
    },
    "score": 0.67,
    "verdict": "warm"
@@ -9056,7 +9056,7 @@
      "label": "Q2 2025",
      "value": 4.76
     },
-    "kept": false,
+    "kept": true,
     "stale": false
    },
    "growth": {
@@ -9095,7 +9095,7 @@
      "label": "Q2 2025",
      "value": -0.02
     },
-    "kept": false,
+    "kept": true,
     "stale": false
    },
    "rate": {
@@ -10078,7 +10078,7 @@
       }
      ]
     },
-    "kept": false
+    "kept": true
    },
    "score": 0.33,
    "verdict": "normal"
@@ -10245,7 +10245,7 @@
      "label": "Oct 2025",
      "value": 6.9
     },
-    "kept": false,
+    "kept": true,
     "stale": false
    },
    "growth": {
@@ -10284,7 +10284,7 @@
      "label": "Q3 2025",
      "value": 0.47
     },
-    "kept": false,
+    "kept": true,
     "stale": false
    },
    "rate": {
@@ -12314,7 +12314,7 @@
       }
      ]
     },
-    "kept": false
+    "kept": true
    },
    "score": 0.33,
    "verdict": "normal"
@@ -12481,7 +12481,7 @@
      "label": "Sep 2025",
      "value": 4.43
     },
-    "kept": false,
+    "kept": true,
     "stale": false
    },
    "growth": {
@@ -12520,7 +12520,7 @@
      "label": "Q2 2025",
      "value": 0.78
     },
-    "kept": false,
+    "kept": true,
     "stale": false
    },
    "rate": {
@@ -13564,7 +13564,7 @@
       }
      ]
     },
-    "kept": false
+    "kept": true
    },
    "score": 0.33,
    "verdict": "normal"
@@ -13691,7 +13691,7 @@
      "label": "Q3 2025",
      "value": 5.3
     },
-    "kept": false,
+    "kept": true,
     "stale": false
    },
    "growth": {
@@ -13730,7 +13730,7 @@
      "label": "Q2 2025",
      "value": -0.47
     },
-    "kept": false,
+    "kept": true,
     "stale": false
    },
    "rate": {
@@ -14808,7 +14808,7 @@
       }
      ]
     },
-    "kept": false
+    "kept": true
    },
    "score": -0.33,
    "verdict": "normal"
@@ -14975,7 +14975,7 @@
      "label": "Sep 2025",
      "value": 4.7
     },
-    "kept": false,
+    "kept": true,
     "stale": false
    },
    "growth": {
@@ -15014,7 +15014,7 @@
      "label": "Q2 2025",
      "value": 0.98
     },
-    "kept": false,
+    "kept": true,
     "stale": false
    },
    "rate": {
@@ -17046,7 +17046,7 @@
       }
      ]
     },
-    "kept": false
+    "kept": true
    },
    "score": 0.33,
    "verdict": "normal"
@@ -17213,7 +17213,7 @@
      "label": "Sep 2025",
      "value": 8.8
     },
-    "kept": false,
+    "kept": true,
     "stale": false
    },
    "growth": {
@@ -17252,7 +17252,7 @@
      "label": "Q3 2025",
      "value": 0.79
     },
-    "kept": false,
+    "kept": true,
     "stale": false
    },
    "rate": {
@@ -19266,7 +19266,7 @@
       }
      ]
     },
-    "kept": false
+    "kept": true
    },
    "score": -0.33,
    "verdict": "normal"
