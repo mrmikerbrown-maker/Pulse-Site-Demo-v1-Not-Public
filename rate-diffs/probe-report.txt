@@ -1,0 +1,23 @@
+TVC:US02Y: 800 bars 2023-09-17 .. 2026-11-30 last=4.716
+TVC:DE02Y: 800 bars 2023-10-06 .. 2026-11-30 last=3.0814
+TVC:GB02Y: 800 bars 2023-10-04 .. 2026-11-30 last=4.8749
+TVC:JP02Y: 800 bars 2023-11-05 .. 2026-11-29 last=1.8
+TVC:CA02Y: 800 bars 2023-09-13 .. 2026-11-30 last=3.27
+TVC:AU02Y: 800 bars 2023-10-31 .. 2026-11-29 last=4.717
+TVC:CH02Y: 800 bars 2023-09-21 .. 2026-11-30 last=0.3399
+TVC:NZ02Y: 800 bars 2023-10-11 .. 2026-11-29 last=3.89
+FX:EURUSD: 800 bars 2023-10-30 .. 2026-11-29 last=1.09038
+FX:GBPUSD: 800 bars 2023-10-29 .. 2026-11-29 last=1.30621
+FX:USDJPY: 800 bars 2023-10-29 .. 2026-11-29 last=159.702
+FX:AUDUSD: 800 bars 2023-10-29 .. 2026-11-29 last=0.66115
+FX:USDCAD: 800 bars 2023-10-29 .. 2026-11-29 last=1.42786
+FX:USDCHF: 800 bars 2023-10-29 .. 2026-11-29 last=0.83915
+FX:NZDUSD: 800 bars 2023-10-29 .. 2026-11-29 last=0.544
+FX:EURGBP: 800 bars 2023-10-29 .. 2026-11-29 last=0.83476
+scanner quotes: 16 of 16
+US Treasury 2y (par curve): HTTP 200, 18497 bytes, starts b'Date,"1 Mo","1.5 Month","2 Mo","3 Mo","4 Mo","6 Mo","1 Yr","2 Yr","3 Yr","5 Yr",'
+Bundesbank 2y zero: HTTP 200, 1052 bytes, starts b'\xef\xbb\xbf"";BBSIS.D.I.ZST.ZI.EUR.S1311.B.A604.R02XX.R.A.A._Z._Z.A;BBSIS.D.I.ZST.ZI.EUR'
+BoE IADB 2y? (IUDSNZC=5y zero; try IUDB2YZ none): ERROR ReadTimeout(ReadTimeoutError("HTTPSConnectionPool(host='www.bankofengland.co.uk', port=443): Read timed out. (read timeout=30)"))
+Japan MoF JGB yields: HTTP 200, 2056 bytes, starts b'Interest Rate (November 2026),,,,,,,,,,,,,,,(Unit : %)\r\nDate,1Y,2Y,3Y,4Y,5Y,6Y,7'
+Bank of Canada 2y: HTTP 200, 1352 bytes, starts b'{\n    "terms": {\n        "url": "https://www.bankofcanada.ca/terms/"\n    },\n    '
+ECB FX reference rates: HTTP 200, 644068 bytes, starts b'PK\x03\x04\x14\x00\x00\x00\x08\x00\x13\x7f{]ks%\xd2^\xd3\t\x00\x1c\x88\x1d\x00\x12\x00\x00\x00eurofxref-hist.csv\x8c\xfd\xcb\xd2-;s$\x88\xcd\xf5,\xbb\x96p\r\x00\xc3"\xd9]\xa4\xc8b\xd3\xc8\xaa\x96X\xb3\x1e\xf4'
