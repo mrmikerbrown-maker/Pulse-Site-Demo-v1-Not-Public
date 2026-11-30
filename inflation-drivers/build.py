@@ -57,17 +57,18 @@ def weights(idx, link_month, GROUPS=GROUPS):
     out = {}
     for L in links:
         seg = [ym_add(L, k) for k in range(1, 13) if ym_add(L, k) in idx["all"]]
-        if len(seg) < 4:
+        if len(seg) < len(GROUPS):
             continue
         rows, ys = [], []
         for m in seg:
             x = [idx[g][m] / idx[g][L] for g in GROUPS]
             y = idx["all"][m] / idx["all"][L]
             # substitute last share = 1 - others
-            rows.append([x[i] - x[-1] for i in range(3)])
+            rows.append([x[i] - x[-1] for i in range(len(GROUPS) - 1)])
             ys.append(y - x[-1])
-        A = [[sum(r[i] * r[j] for r in rows) for j in range(3)] for i in range(3)]
-        b = [sum(r[i] * y for r, y in zip(rows, ys)) for i in range(3)]
+        n = len(GROUPS) - 1
+        A = [[sum(r[i] * r[j] for r in rows) for j in range(n)] for i in range(n)]
+        b = [sum(r[i] * y for r, y in zip(rows, ys)) for i in range(n)]
         w = solve(A, b)
         w.append(1 - sum(w))
         out[L] = dict(zip(GROUPS, w))
