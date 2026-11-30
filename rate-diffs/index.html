@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Rate Differentials &amp; FX</title>
+<script>try{var t=localStorage.getItem("ict-theme");if(t?t==="light":matchMedia("(prefers-color-scheme: light)").matches)document.documentElement.classList.add("light")}catch(e){}</script>
+<style>
+:root{--bg:#050505;--card:#100F0E;--line:#26231F;--text:#F5F1E8;--text2:#CFC9BC;--muted:#8F897E;--dim:#625D55;--accent:#F5F1E8;--grid:#1C1A17;color-scheme:dark}
+:root.light{--bg:#F5F1E8;--card:#FBF9F3;--line:#E0D9CA;--text:#050505;--text2:#38342E;--muted:#6B655A;--dim:#A29B8E;--accent:#050505;--grid:#ECE6D9;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text2);line-height:1.4;padding-bottom:env(safe-area-inset-bottom,0px)}
+body:before{content:"";position:fixed;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,#C42424,#550202);z-index:20}
+a{color:inherit;text-decoration:none}
+.top{display:flex;align-items:center;gap:8px;margin:0 0 22px}
+.logo{display:block;width:150px;height:auto;margin:0 auto 0 0}
+:root.light .logo{filter:invert(1) hue-rotate(180deg)}
+.theme{appearance:none;display:inline-flex;align-items:center;justify-content:center;flex:none;width:30px;height:30px;padding:0;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--text2);cursor:pointer}
+.theme svg{width:15px;height:15px}
+.i-moon{display:none}:root.light .i-sun{display:none}:root.light .i-moon{display:block}
+@media (max-width:760px){.logo{width:120px}}
+.wrap{max-width:1100px;margin:0 auto;padding:8px 16px 40px}
+h1{font-size:clamp(24px,4.4vw,34px);line-height:1.15;margin:0 0 8px;color:var(--text);letter-spacing:-.01em;text-wrap:balance}
+h2{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 4px;font-weight:700}
+.sub{color:var(--muted);font-size:15px;margin:0 0 22px;max-width:62ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;vertical-align:middle}
+.seg button{font:inherit;border:0;border-radius:0;font-size:12px;padding:6px 11px;background:var(--bg);color:var(--muted);cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--accent);color:var(--onaccent);font-weight:700}
+.seg.big{margin:0 0 16px}.seg.big button{font-size:14px;font-weight:600;padding:8px 16px}
+.ctl{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin:0 0 12px}
+.ctl .gap{width:10px}
+/* headline + stats */
+.hl{font-size:19px;color:var(--text);margin:0 0 4px;font-weight:500;max-width:70ch}.hl span{font-weight:300}
+.hls{font-size:13px;color:var(--muted);margin:0 0 16px}
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:0 0 16px;padding:0 0 14px;border-bottom:1px solid var(--line)}
+.stats span{display:block;color:var(--muted);font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+.stats b{color:var(--text);font-size:22px;font-variant-numeric:tabular-nums;font-weight:700}
+.stats small{display:block;font-size:12px;font-variant-numeric:tabular-nums;color:var(--muted)}
+.ri{color:var(--down)!important}.fa{color:var(--up)!important}
+/* charts */
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart text{font-family:inherit;font-size:11px;fill:var(--muted);font-variant-numeric:tabular-nums}
+.chart .gl{stroke:var(--grid);stroke-width:1}
+.chart .zl{stroke:var(--muted);stroke-width:1;stroke-dasharray:2 3}
+.tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;color:var(--text2);white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.25);font-variant-numeric:tabular-nums;z-index:5}
+.tip b{color:var(--text)}.tip td{padding:1px 0 1px 10px;text-align:right}.tip td:first-child{padding-left:0;text-align:left}
+.key{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:10px}
+.key i{display:inline-block;width:20px;height:0;border-top:2px solid var(--text);vertical-align:middle;margin-right:6px}
+/* table */
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:14px -18px 0;padding:0 18px}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700}
+td{color:var(--text)}
+.bar{display:inline-block;width:90px;height:10px;position:relative;vertical-align:middle;margin-left:8px}
+.bar:before{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--line)}
+.bar i{position:absolute;top:0;bottom:0;border-radius:2px}
+.srcbox{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px 18px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:12px 16px;margin:14px 0;font-size:13px;color:var(--text)}
+.srcbox span{display:block;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.dwarn{border:1px solid var(--line);border-left:3px solid var(--pink);border-radius:10px;padding:10px 14px;font-size:13px;margin:0 0 14px;background:var(--card);color:var(--text2)}.dwarn b{color:var(--text)}
+.srcbox .old{color:var(--pinkt)}
+.ex{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:0 0 18px}
+.ex summary{list-style:none;cursor:pointer;padding:14px 18px;font-size:15px;font-weight:500;color:var(--text);display:flex;align-items:center;gap:10px}
+.ex summary::-webkit-details-marker{display:none}
+.ex summary:after{content:"+";margin-left:auto;font-size:20px;line-height:1;color:var(--muted)}
+.ex[open] summary:after{content:"−"}
+.ex summary small{font-weight:400;font-size:13px;color:var(--muted)}
+.exb{padding:0 18px 18px;border-top:1px solid var(--line)}
+.exg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 32px}
+.exb h3{font-size:15px;color:var(--text);margin:18px 0 4px;font-weight:500}
+.exb p{margin:0 0 8px;font-size:14px;max-width:62ch}
+.how{font-size:12px;color:var(--muted);margin:6px 0 0}
+@media (max-width:760px){.exg{grid-template-columns:1fr}}
+.foot{margin-top:26px;font-size:12px;color:var(--dim);border-top:1px solid var(--line);padding-top:14px}
+.stats{grid-template-columns:repeat(6,minmax(0,1fr))}
+.key i.r{border-top-color:var(--pinkt)}
+.ax-r{fill:var(--pinkt)!important}.ax-l{fill:var(--text)!important}
+#pairs{display:flex;flex-wrap:wrap}
+tr.pk{cursor:pointer}tr.pk:hover td{background:rgba(var(--accrgb),.04)}tr.pk.on td{background:rgba(var(--accrgb),.07)}
+.yes{color:var(--up)}.no{color:var(--down)}
+.lk{display:inline-block;width:60px;height:8px;border-radius:4px;background:var(--line);position:relative;vertical-align:middle;margin-left:8px;overflow:hidden}.lk i{position:absolute;left:0;top:0;bottom:0;background:var(--text);border-radius:4px}
+.fv{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start}
+.fv p{font-size:14px;margin:0 0 10px;max-width:52ch}.fv b{color:var(--text);font-weight:600}
+.big{font-size:26px;color:var(--text);font-weight:700;font-variant-numeric:tabular-nums;display:block}
+.sk{display:inline-block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--onpink);background:var(--pink);border-radius:4px;padding:2px 7px;margin:0 0 14px}
+@media (max-width:760px){.card{padding:16px}.tw{margin:14px -16px 0;padding:0 16px}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.stats b{font-size:19px}.hl{font-size:17px}th,td{padding:7px 6px}.hide-m{display:none}.seg.big button{padding:8px 10px;font-size:13px}.fv{grid-template-columns:1fr}.lk{width:34px;margin-left:4px}}
+</style>
+<script src="../nav.js" defer></script>
+<link rel="icon" type="image/png" sizes="32x32" href="../brand/logo/icon-32.png">
+<link rel="stylesheet" href="../brand/brand.css">
+</head>
+<body>
+<div class="wrap">
+<div class="top"><img class="logo" alt="Alpha Pulse" src="../brand/logo/bar-paper.svg"><button class="theme" id="theme" type="button" aria-label="Switch light/dark"><svg class="i-sun" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1"/></svg><svg class="i-moon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M13.5 9.6A5.6 5.6 0 0 1 6.4 2.5a5.6 5.6 0 1 0 7.1 7.1z"/></svg></button></div>
+<h1>Rate Differentials &amp; FX</h1>
+<p class="sub">When one country's interest rates rise compared with another's, its currency often gains. This page lines up the gap between two countries' 2-year government bond yields with their exchange rate, so you can see when they move together and when they split.</p>
+<span class="sk">Sketch: real data to 30 Nov 2026, not live</span>
+<details class="ex" id="ex">
+<summary>New to rate differentials? Start here <small>2 min read</small></summary>
+<div class="exb">
+<div class="exg">
+<div>
+<h3>Why rates move currencies</h3>
+<p>Big investors park cash wherever it earns the most for the risk. If UK rates rise while US rates stay put, holding pounds pays more than holding dollars, so money flows into pounds and the pound tends to rise.</p>
+<p>It is the <b style="color:var(--text);font-weight:500">gap</b> between the two countries that matters, not the level. Both rates rising by the same amount changes little.</p>
+</div>
+<div>
+<h3>Why the 2-year yield?</h3>
+<p>The 2-year government bond yield is set by traders every second and follows what they expect the central bank to do with rates over the next two years. It moves before the central bank does, which is why currency traders watch it.</p>
+<p>The euro has no single government bond, so we use Germany's, the euro area's benchmark.</p>
+</div>
+</div>
+<div class="exg">
+<div>
+<h3>How the gap is worked out</h3>
+<p>Take the first currency in the pair and subtract the second. For EUR/USD: Germany's 2-year yield minus the US 2-year yield. At 3.08% and 4.72% that is −1.64%, or <b style="color:var(--text);font-weight:500">−164bp</b> (100bp = 1%).</p>
+<p>A rising gap favours the first currency, so the pair would usually rise too. That is why the two lines on the chart are expected to move together.</p>
+</div>
+<div>
+<h3>When they split</h3>
+<p>The link is strong much of the time but not always. Fear in markets, trade news, oil prices or central bank intervention can push a currency away from what rates suggest. A big split is worth noticing: either the currency catches up with rates, or rates are about to change.</p>
+</div>
+</div>
+</div>
+</details>
+<div class="seg big" id="pairs"></div>
+<div class="dwarn" id="dwarn" hidden></div>
+<div class="card">
+ <p class="hl" id="hl"></p>
+ <p class="hls" id="hls"></p>
+ <div class="stats" id="stats"></div>
+ <div class="ctl"><div class="seg" id="rng"><button data-k="63">3M</button><button data-k="126">6M</button><button data-k="252" class="on">1Y</button><button data-k="9999">3Y</button></div><span id="cnote"></span></div>
+ <div class="chart" id="ch"></div>
+ <div class="key" id="key"></div>
+ <p class="how">How to read it: the red line is the exchange rate (right scale) and the other line is the rate gap (left scale). When they travel together, rates are driving the currency. When they pull apart, something else is.</p>
+</div>
+<div class="card">
+ <h2>Where the gap says the pair should be</h2>
+ <p class="hls" style="margin-bottom:12px">A rough guide, using the past 6 months: each dot is one day, plotted by its rate gap (across) and exchange rate (up). The line is the best fit through them.</p>
+ <div class="fv"><div class="chart" id="sc"></div><div id="fvt"></div></div>
+</div>
+<div class="card">
+ <h2>All pairs at a glance</h2>
+ <p class="hls" style="margin-bottom:0">Past month. Click a row to open it above. "Same direction" means the currency moved the way the rate gap pointed. A gap move under 3bp counts as flat.</p>
+ <div class="tw"><table id="tbl"></table></div>
+</div>
+<div class="srcbox" id="stamp"></div>
+<p class="foot">Educational tool, not investment advice. 2-year yields and exchange rates are free, delayed quotes from TradingView.</p>
+</div>
+<div class="tip" id="tip" hidden></div>
+<script>
+var $=function(i){return document.getElementById(i)},D,P=0,R=252;
+var CUR={EUR:"the euro",GBP:"the pound",USD:"the dollar",JPY:"the yen",AUD:"the Australian dollar",CAD:"the Canadian dollar",CHF:"the Swiss franc",NZD:"the New Zealand dollar"};
+var CTY={US:"US",DE:"Germany",GB:"UK",JP:"Japan",CA:"Canada",AU:"Australia",CH:"Switzerland",NZ:"New Zealand"};
+var PAIRS=[["EURUSD","DE","US"],["GBPUSD","GB","US"],["USDJPY","US","JP"],["AUDUSD","AU","US"],["USDCAD","US","CA"],["USDCHF","US","CH"],["NZDUSD","NZ","US"],["EURGBP","DE","GB"]];
+function lab(k){return k.slice(0,3)+"/"+k.slice(3)}
+function dp(k){return /JPY/.test(k)?2:4}
+function gapS(p){var a=D.s[p[1]],b=D.s[p[2]];return a.map(function(v,i){return v==null||b[i]==null?null:Math.round((v-b[i])*1000)/10})}
+function corr(x,y){var n=0,sx=0,sy=0,sxx=0,syy=0,sxy=0;for(var i=0;i<x.length;i++){if(x[i]==null||y[i]==null)continue;n++;sx+=x[i];sy+=y[i];sxx+=x[i]*x[i];syy+=y[i]*y[i];sxy+=x[i]*y[i]}var c=(n*sxy-sx*sy)/Math.sqrt((n*sxx-sx*sx)*(n*syy-sy*sy));return{r:c,n:n,b:(n*sxy-sx*sy)/(n*sxx-sx*sx),a:(sy-(n*sxy-sx*sy)/(n*sxx-sx*sx)*sx)/n}}
+function sgn(v,d){var t=Math.abs(v).toFixed(d);return(+t==0?"":v>0?"+":"−")+t}
+function bp(v){return sgn(v,0)+"bp"}
+function fd(s){var d=new Date(s+"T12:00:00Z");return d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"})}
+function linkWord(r){return r>=.7?"moving closely with":r>=.4?"loosely following":r>-.4?"showing little link to":"moving against"}
+function stats(p){var k=p[0],g=gapS(p),f=D.s[k],n=f.length-1,m=n-21,c6=corr(g.slice(-126),f.slice(-126));
+ return{k:k,g:g,f:f,gap:g[n],dg:g[n]-g[m],df:(f[n]/f[m]-1)*100,c6:c6,yb:D.s[p[1]][n],yq:D.s[p[2]][n],dyb:(D.s[p[1]][n]-D.s[p[1]][m])*100,dyq:(D.s[p[2]][n]-D.s[p[2]][m])*100}}
+function draw(){
+ var p=PAIRS[P],S=stats(p),k=p[0],b=k.slice(0,3),q=k.slice(3);
+ $("pairs").innerHTML=PAIRS.map(function(x,i){return'<button data-i="'+i+'"'+(i==P?' class="on"':'')+'>'+lab(x[0])+'</button>'}).join("");
+ var fav=S.dg>0?CUR[b]:CUR[q];
+ $("hl").innerHTML=lab(k)+" is <b>"+linkWord(S.c6.r)+"</b> <span>the rate gap over the past 6 months.</span>";
+ $("hls").innerHTML=(Math.abs(S.dg)<3?"Past month: the gap barely moved ("+bp(S.dg)+"), and ":"Past month: the gap moved "+Math.abs(S.dg).toFixed(0)+"bp in favour of "+fav+", and ")+lab(k)+" "+(S.df>=0?"rose ":"fell ")+Math.abs(S.df).toFixed(2)+"%."+(Math.abs(S.dg)<3?"":(S.dg>0)==(S.df>0)?" Same direction.":" Opposite directions.");
+ var st=[[CTY[p[1]]+" 2-year",S.yb.toFixed(2)+"%",bp(S.dyb)+" 1m",S.dyb>0?"ri":"fa"],[CTY[p[2]]+" 2-year",S.yq.toFixed(2)+"%",bp(S.dyq)+" 1m",S.dyq>0?"ri":"fa"],["Rate gap",sgn(S.gap,0)+"bp",CTY[p[1]]+" minus "+CTY[p[2]]],["Gap, 1 month",bp(S.dg),S.dg>0?"favours "+b:"favours "+q],[lab(k)+", 1 month",sgn(S.df,2)+"%",S.f[S.f.length-1].toFixed(dp(k))],["Link, 6 months",S.c6.r.toFixed(2),"correlation, −1 to 1"]];
+ $("stats").innerHTML=st.map(function(s){return'<div><span>'+s[0]+'</span><b>'+s[1]+'</b><small'+(s[3]?' class="'+s[3]+'"':'')+'>'+s[2]+'</small></div>'}).join("");
+ line(S,k);scat(S,k);table();
+ $("stamp").innerHTML='<div><span>Source</span>TradingView (free, delayed)</div><div><span>Updates</span>Planned: weekdays, after the London and US closes</div><div><span>As of</span>'+fd(D.asof)+'</div><div><span>Last refreshed</span>Sketch, 30 Nov 2026</div>';
+}
+function axis(lo,hi,n){var st=(hi-lo)/n,m=Math.pow(10,Math.floor(Math.log10(st))),u=[1,2,2.5,5,10].map(function(x){return x*m}).find(function(x){return x>=st});var a=[];for(var v=Math.ceil(lo/u)*u;v<=hi+1e-9;v+=u)a.push(+v.toFixed(6));return a}
+function line(S,k){
+ var el=$("ch"),W=el.clientWidth||900,H=W<500?260:340,pl=48,pr=58,pt=10,pb=26,n=S.f.length,s0=Math.max(0,n-R),g=S.g.slice(s0),f=S.f.slice(s0),ds=D.dates.slice(s0),c=corr(g,f);
+ $("cnote").textContent="Link over this period: "+c.r.toFixed(2);
+ var gl=Math.min.apply(0,g),gh=Math.max.apply(0,g),fl=Math.min.apply(0,f),fh=Math.max.apply(0,f),gp=(gh-gl)*.08||5,fp=(fh-fl)*.08||.001;gl-=gp;gh+=gp;fl-=fp;fh+=fp;
+ var x=function(i){return pl+i*(W-pl-pr)/(g.length-1)},yg=function(v){return pt+(gh-v)/(gh-gl)*(H-pt-pb)},yf=function(v){return pt+(fh-v)/(fh-fl)*(H-pt-pb)};
+ var s='<svg viewBox="0 0 '+W+' '+H+'" height="'+H+'">';
+ axis(gl,gh,5).forEach(function(v){s+='<line class="gl" x1="'+pl+'" x2="'+(W-pr)+'" y1="'+yg(v)+'" y2="'+yg(v)+'"/><text class="ax-l" x="'+(pl-6)+'" y="'+(yg(v)+4)+'" text-anchor="end">'+Math.round(v)+'</text>'});
+ axis(fl,fh,5).forEach(function(v){s+='<text class="ax-r" x="'+(W-pr+6)+'" y="'+(yf(v)+4)+'">'+v.toFixed(dp(k)==2?1:3)+'</text>'});
+ var lastM="",step=g.length>400?6:g.length>200?2:1,mc=0;ds.forEach(function(d,i){var m=d.slice(0,7);if(m!=lastM){lastM=m;if(i>0&&(mc++%step==0||step==1))s+='<text x="'+x(i)+'" y="'+(H-6)+'" text-anchor="middle">'+new Date(d+"T12:00:00Z").toLocaleDateString("en-GB",{month:"short",timeZone:"UTC"})+(m.slice(5)=="01"||i<5?" "+m.slice(2,4):"")+'</text>'}});
+ var pg="",pf="";g.forEach(function(v,i){pg+=(i?"L":"M")+x(i).toFixed(1)+" "+yg(v).toFixed(1)});f.forEach(function(v,i){pf+=(i?"L":"M")+x(i).toFixed(1)+" "+yf(v).toFixed(1)});
+ s+='<path d="'+pf+'" fill="none" stroke="var(--pinkt)" stroke-width="2" stroke-linejoin="round"/><path d="'+pg+'" fill="none" stroke="var(--text)" stroke-width="2" stroke-linejoin="round"/>';
+ s+='<line id="hx" y1="'+pt+'" y2="'+(H-pb)+'" stroke="var(--muted)" visibility="hidden"/><rect id="hit" x="'+pl+'" y="0" width="'+(W-pl-pr)+'" height="'+H+'" fill="transparent"/></svg>';
+ el.innerHTML=s;
+ $("key").innerHTML='<span><i></i>Rate gap, '+CTY[PAIRS[P][1]]+' minus '+CTY[PAIRS[P][2]]+' 2-year (bp, left)</span><span><i class="r"></i>'+lab(k)+' (right)</span>';
+ var hit=$("hit"),tip=$("tip"),hx=$("hx");
+ hit.onmousemove=function(e){var r=hit.getBoundingClientRect(),i=Math.round((e.clientX-r.left)/r.width*(g.length-1));i=Math.max(0,Math.min(g.length-1,i));hx.setAttribute("x1",x(i));hx.setAttribute("x2",x(i));hx.setAttribute("visibility","visible");
+  tip.innerHTML='<b>'+fd(ds[i])+'</b><table><tr><td>Rate gap</td><td>'+sgn(g[i],0)+'bp</td></tr><tr><td>'+lab(k)+'</td><td>'+f[i].toFixed(dp(k))+'</td></tr></table>';tip.hidden=false;
+  var cr=el.getBoundingClientRect();tip.style.left=Math.min(e.clientX+14,innerWidth-170)+scrollX+"px";tip.style.top=(cr.top+scrollY+20)+"px"};
+ hit.onmouseleave=function(){tip.hidden=true;hx.setAttribute("visibility","hidden")};
+}
+function scat(S,k){
+ var el=$("sc"),W=el.clientWidth||560,H=Math.min(320,W*.7),pl=56,pr=10,pt=10,pb=30,g=S.g.slice(-126),f=S.f.slice(-126),c=S.c6;
+ var gl=Math.min.apply(0,g),gh=Math.max.apply(0,g),fl=Math.min.apply(0,f),fh=Math.max.apply(0,f),gp=(gh-gl)*.08,fp=(fh-fl)*.08;gl-=gp;gh+=gp;fl-=fp;fh+=fp;
+ var x=function(v){return pl+(v-gl)/(gh-gl)*(W-pl-pr)},y=function(v){return pt+(fh-v)/(fh-fl)*(H-pt-pb)};
+ var s='<svg viewBox="0 0 '+W+' '+H+'" height="'+H+'">';
+ axis(fl,fh,4).forEach(function(v){s+='<line class="gl" x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y(v)+'" y2="'+y(v)+'"/><text x="'+(pl-6)+'" y="'+(y(v)+4)+'" text-anchor="end">'+v.toFixed(dp(k)==2?1:3)+'</text>'});
+ axis(gl,gh,5).forEach(function(v){s+='<text x="'+x(v)+'" y="'+(H-12)+'" text-anchor="middle">'+Math.round(v)+'</text>'});
+ s+='<text x="'+(W-pr)+'" y="'+(H)+'" text-anchor="end">Rate gap (bp) →</text>';
+ g.forEach(function(v,i){var o=.15+.6*i/g.length;s+='<circle cx="'+x(v).toFixed(1)+'" cy="'+y(f[i]).toFixed(1)+'" r="3" fill="var(--text)" fill-opacity="'+o.toFixed(2)+'"/>'});
+ s+='<line x1="'+x(gl)+'" y1="'+y(c.a+c.b*gl)+'" x2="'+x(gh)+'" y2="'+y(c.a+c.b*gh)+'" stroke="var(--pinkt)" stroke-width="2" stroke-dasharray="6 4"/>';
+ var lg=g[g.length-1],lf=f[f.length-1];s+='<circle cx="'+x(lg)+'" cy="'+y(lf)+'" r="7" fill="var(--pinkt)" stroke="var(--card)" stroke-width="2.5"/><text x="'+(x(lg)+(x(lg)>W*.75?-12:12))+'" y="'+(y(lf)-10)+'" text-anchor="'+(x(lg)>W*.75?"end":"start")+'" style="fill:var(--text);font-weight:700">Today</text></svg>';
+ el.innerHTML=s;
+ var fv=c.a+c.b*lg,diff=(lf/fv-1)*100,weak=Math.abs(c.r)<.4;
+ $("fvt").innerHTML='<p><span class="hls">Rate gap says</span><span class="big">'+fv.toFixed(dp(k))+'</span></p><p><span class="hls">'+lab(k)+' is at</span><span class="big">'+lf.toFixed(dp(k))+'</span></p>'+
+ '<p><b>'+lab(k)+' is '+Math.abs(diff).toFixed(1)+'% '+(diff>0?'above':'below')+'</b> where the past 6 months\' link with rates would put it.</p>'+
+ (weak?'<p class="hls"><b>Treat this with caution:</b> the link has been weak (correlation '+c.r.toFixed(2)+'), so the line is a poor fit and this number tells you little.</p>':'<p class="hls">Worked out by drawing the best-fit line through the dots and reading off where today\'s gap of '+sgn(lg,0)+'bp lands. A rough guide, not a forecast.</p>');
+}
+function table(){
+ var h='<tr><th>Pair</th><th>Rate gap</th><th>Gap, 1m</th><th>Pair, 1m</th><th>Same direction</th><th>Link, 6m</th></tr>';
+ PAIRS.forEach(function(p,i){var S=stats(p),same=(S.dg>0)==(S.df>0),r=S.c6.r;
+  h+='<tr class="pk'+(i==P?' on':'')+'" data-i="'+i+'"><td><b style="color:var(--text)">'+lab(p[0])+'</b><br><small style="color:var(--muted)">'+CTY[p[1]]+' − '+CTY[p[2]]+'</small></td><td>'+sgn(S.gap,0)+'bp</td><td>'+bp(S.dg)+'</td><td>'+sgn(S.df,2)+'%</td>'+(Math.abs(S.dg)<3?'<td style="color:var(--muted)">Gap flat</td>':'<td class="'+(same?'yes':'no')+'">'+(same?'Yes':'No')+'</td>')+'<td>'+r.toFixed(2)+'<span class="lk hide-m"><i style="width:'+Math.max(0,r)*100+'%"></i></span></td></tr>'});
+ $("tbl").innerHTML=h;
+}
+document.addEventListener("click",function(e){var t=e.target.closest("[data-i]");if(t){P=+t.dataset.i;draw();if(t.tagName=="TR")scrollTo({top:$("pairs").offsetTop-10,behavior:"smooth"})}
+ var r=e.target.closest("#rng button");if(r){R=+r.dataset.k;[].forEach.call($("rng").children,function(b){b.classList.toggle("on",b==r)});draw()}});
+$("theme").onclick=function(){var l=document.documentElement.classList.toggle("light");try{localStorage.setItem("ict-theme",l?"light":"dark")}catch(e){}};
+var rt;window.addEventListener("resize",function(){clearTimeout(rt);rt=setTimeout(function(){if(D)draw()},150)});
+fetch("data.json?"+Date.now()).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){D=j;draw()}).catch(function(){$("dwarn").hidden=false;$("dwarn").innerHTML="<b>The data could not load.</b> Try again in a minute."});
+</script>
+</body>
+</html>
