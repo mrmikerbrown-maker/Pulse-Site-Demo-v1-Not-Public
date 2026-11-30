@@ -10,7 +10,7 @@ Headline and core rates are always the official published figures.
 import csv, io, json, os, sys, time, urllib.request, datetime as dt
 
 UA = "pulse-site-data-job/1.0 (github actions)"
-START = "2018-01"           # first month shown on the page
+START = "2019-01"           # first month shown on the page
 GROUPS = ["food", "energy", "goods", "services"]
 
 
@@ -45,7 +45,7 @@ def solve(A, b):
     return [M[i][n] / M[i][i] for i in range(n)]
 
 
-def weights(idx, link_month):
+def weights(idx, link_month, GROUPS=GROUPS):
     """Basket shares for each yearly segment.
 
     Both BLS and ONS fix the basket once a year at a 'link' month (Dec for BLS, Jan for ONS). Between links,
@@ -74,12 +74,12 @@ def weights(idx, link_month):
     return out
 
 
-def contributions(idx, link_month, headline):
+def contributions(idx, link_month, headline, GROUPS=GROUPS):
     """Contribution of each group to the 12-month rate, in percentage points.
 
     y/y = A*B - 1, where A = all[L]/all[t-12] (old basket) and B = all[t]/all[L] (new basket), L = the link
     between t-12 and t. Split exactly: (A-1) + A*(B-1), each part a weighted sum over groups."""
-    W = weights(idx, link_month)
+    W = weights(idx, link_month, GROUPS)
     links = sorted(W)
 
     def wfor(L):  # shares for the segment starting at link L (falls back to the latest known)
@@ -101,6 +101,8 @@ def contributions(idx, link_month, headline):
             continue
         L = link_before(t)                   # base of t's segment
         L0 = link_before(p)                   # base of t-12's segment
+        if L0 not in idx["all"]:
+            continue
         w1, w2 = wfor(L0), wfor(L)
         g_all = lambda m: idx["all"][m]
         # shares at t-12 (price-updated from L0)
@@ -174,17 +176,14 @@ def uk():
     # food = 01 + 02, combined using their own shares solved below as part of the basket.
     idx = {"all": data["all"], "energy": data["energy"], "goods": data["goods"], "services": data["services"]}
     # combine food 01 and 02 into one index by solving their shares too: treat them as separate groups first
-    global GROUPS
-    G0 = GROUPS
-    GROUPS = ["food1", "food2", "energy", "goods", "services"]
+    G5 = ["food1", "food2", "energy", "goods", "services"]
     idx.update({"food1": data["food1"], "food2": data["food2"]})
     common = set(idx["all"])
-    for g in GROUPS:
+    for g in G5:
         common &= set(idx[g])
     for k in idx:
         idx[k] = {m: v for m, v in idx[k].items() if m in common}
-    con5, W = contributions_n(idx, "01")
-    GROUPS = G0
+    con5, W = contributions(idx, "01", None, G5)
     con = {}
     rates = {g: {} for g in GROUPS}
     for m, v in con5.items():
@@ -237,7 +236,8 @@ def ea():
     c, _ = es("prc_hicp_ctr", q)
     m_all, cats = es("prc_hicp_minr", "geo=EA&unit=RCH_A&sinceTimePeriod=%s" % ymadd_s(START, -1))
     labels = cats.get("coicop18", cats.get("coicop"))["label"]
-    tot = [k for k, v in labels.items() if v.lower().startswith("all-items") or v.lower() == "overall index"]
+    tot = [k for k in ["CP00", "TOTAL", "TOT"] if k in labels] + [k for k, v in labels.items() if "all-items" in v.lower() or "overall index" == v.lower()]
+    print("EA label sample", [(k, v) for k, v in labels.items() if not k.startswith("CP")][:40])
     core = [k for k, v in labels.items() if "excluding energy, food, alcohol" in v.lower()]
     print("EA all-items codes", tot[:3], "core", core[:3], "n codes", len(labels))
     tot, core = tot[0], (core[0] if core else None)
@@ -287,6 +287,10 @@ def main():
             out["countries"][k] = f()
             d = out["countries"][k]
             print(k, d["months"][-1], "headline", d["headline"][-1], "sum", d["sum"][-1], {g: d["contrib"][g][-1] for g in GROUPS}, "share", d["share"])
+            print(k, "WEIGHTS", d.get("weights_by_year"))
+            print(k, "SUM-vs-HEADLINE", [(m, h, sm) for m, h, sm in zip(d["months"], d["headline"], d["sum"])][-15:])
+            if "check_food_official" in d:
+                print(k, "FOOD computed vs official", [(m, round(c, 2), d["check_food_official"].get(m)) for m, c in zip(d["months"][-24:], d["contrib"]["food"][-24:])])
         except Exception as e:
             import traceback; traceback.print_exc()
             if k in prev.get("countries", {}):
