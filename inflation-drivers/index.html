@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>What's Driving Inflation?</title>
+<script>try{var t=localStorage.getItem("ict-theme");if(t?t==="light":matchMedia("(prefers-color-scheme: light)").matches)document.documentElement.classList.add("light")}catch(e){}</script>
+<style>
+:root{--bg:#050505;--card:#100F0E;--line:#26231F;--text:#F5F1E8;--text2:#CFC9BC;--muted:#8F897E;--dim:#625D55;--accent:#F5F1E8;--grid:#1C1A17;color-scheme:dark;
+ --food:#D9B44A;--energy:#E0703A;--goods:#6FA3C7;--services:#A493DE}
+:root.light{--bg:#F5F1E8;--card:#FBF9F3;--line:#E0D9CA;--text:#050505;--text2:#38342E;--muted:#6B655A;--dim:#A29B8E;--accent:#050505;--grid:#ECE6D9;color-scheme:light;
+ --food:#A8831C;--energy:#C2551F;--goods:#3E7AA6;--services:#6C5BB5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text2);line-height:1.4;padding-bottom:env(safe-area-inset-bottom,0px)}
+body:before{content:"";position:fixed;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,#C42424,#550202);z-index:20}
+a{color:inherit}
+.top{display:flex;align-items:center;gap:8px;margin:0 0 22px}
+.logo{display:block;width:150px;height:auto;margin:0 auto 0 0}
+:root.light .logo{filter:invert(1) hue-rotate(180deg)}
+.theme{appearance:none;display:inline-flex;align-items:center;justify-content:center;flex:none;width:30px;height:30px;padding:0;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--text2);cursor:pointer}
+.theme svg{width:15px;height:15px}
+.i-moon{display:none}:root.light .i-sun{display:none}:root.light .i-moon{display:block}
+.wrap{max-width:1100px;margin:0 auto;padding:8px 16px 40px}
+h1{font-size:clamp(24px,4.4vw,34px);line-height:1.15;margin:0 0 8px;color:var(--text);letter-spacing:-.01em;text-wrap:balance}
+h2{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 4px;font-weight:700}
+.sub{color:var(--muted);font-size:15px;margin:0 0 22px;max-width:62ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;vertical-align:middle}
+.seg button{font:inherit;border:0;border-radius:0;font-size:12px;padding:6px 11px;background:var(--bg);color:var(--muted);cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--accent);color:var(--onaccent);font-weight:700}
+.seg.big{margin:0 0 16px}.seg.big button{font-size:14px;font-weight:600;padding:8px 16px}
+.ctl{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin:0 0 12px}
+.hl{font-size:19px;color:var(--text);margin:0 0 4px;font-weight:500;max-width:70ch}.hl span{font-weight:300}
+.hls{font-size:13px;color:var(--muted);margin:0 0 16px;max-width:90ch}
+/* split bar */
+.split{position:relative;margin:6px 0 4px}
+.split svg{display:block;width:100%;height:auto;overflow:visible}
+.split text.sl{fill:#050505;font-size:13px;font-weight:600}:root.light .split text.sl{fill:#fff}
+.split text{font-family:inherit;font-size:11px;fill:var(--muted);font-variant-numeric:tabular-nums}
+/* group tiles */
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0 2px}
+.tile{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg);border-top:3px solid var(--c)}
+.tile .nm{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--text);font-weight:500}
+.tile .nm i{width:10px;height:10px;border-radius:2px;background:var(--c);flex:none}
+.tile b{display:block;color:var(--text);font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;margin:6px 0 0}
+.tile b small{font-size:13px;font-weight:400;color:var(--muted)}
+.tile .ln{font-size:12.5px;color:var(--text2);margin-top:4px;font-variant-numeric:tabular-nums}
+.tile .ln span{color:var(--muted)}
+.tile .eg{font-size:12px;color:var(--muted);margin-top:8px;border-top:1px solid var(--line);padding-top:7px}
+.ri{color:var(--down)}.fa{color:var(--up)}
+/* chart */
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart text{font-family:inherit;font-size:11px;fill:var(--muted);font-variant-numeric:tabular-nums}
+.chart .gl{stroke:var(--grid);stroke-width:1}
+.tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;color:var(--text2);white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.25);font-variant-numeric:tabular-nums;z-index:5}
+.tip b{color:var(--text)}.tip td{padding:1px 0 1px 12px;text-align:right}.tip td:first-child{padding-left:0;text-align:left}
+.tip i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.key{display:flex;gap:8px 16px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:10px}
+.key i{display:inline-block;width:10px;height:10px;border-radius:2px;vertical-align:-1px;margin-right:6px}
+.key i.ln{width:18px;height:0;border-radius:0;border-top:2px solid var(--text);vertical-align:middle}
+.key i.tg{width:18px;height:0;border-radius:0;border-top:1.5px dashed var(--muted);vertical-align:middle}
+.how{font-size:12px;color:var(--muted);margin:8px 0 0;max-width:90ch}
+/* table */
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:10px -18px 0;padding:0 18px}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700}
+th i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}
+td{color:var(--text)}td small{color:var(--muted);font-size:11.5px;margin-left:4px}
+tr.on td{background:rgba(var(--accrgb),.06)}
+tbody tr{cursor:pointer}
+/* explainer + source */
+.ex{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:0 0 18px}
+.ex summary{list-style:none;cursor:pointer;padding:14px 18px;font-size:15px;font-weight:500;color:var(--text);display:flex;align-items:center;gap:10px}
+.ex summary::-webkit-details-marker{display:none}
+.ex summary:after{content:"+";margin-left:auto;font-size:20px;line-height:1;color:var(--muted)}
+.ex[open] summary:after{content:"−"}
+.ex summary small{font-weight:400;font-size:13px;color:var(--muted)}
+.exb{padding:0 18px 18px;border-top:1px solid var(--line)}
+.exg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 32px}
+.exb h3{font-size:15px;color:var(--text);margin:18px 0 4px;font-weight:500}
+.exb p{margin:0 0 8px;font-size:14px;max-width:62ch}
+.exb b{color:var(--text);font-weight:500}
+.srcbox{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px 18px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:12px 16px;margin:14px 0;font-size:13px;color:var(--text)}
+.srcbox span{display:block;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.dwarn{border:1px solid var(--line);border-left:3px solid var(--pink);border-radius:10px;padding:10px 14px;font-size:13px;margin:0 0 14px;background:var(--card);color:var(--text2)}.dwarn b{color:var(--text)}
+.srcbox .old{color:var(--pinkt)}
+.n{color:var(--muted);font-size:12px;margin-top:8px;max-width:90ch}
+.foot{margin-top:26px;font-size:12px;color:var(--dim);border-top:1px solid var(--line);padding-top:14px}
+@media (max-width:760px){.card{padding:16px}.tw{margin:10px -16px 0;padding:0 16px}.tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tile{padding:10px 12px}.tile b{font-size:20px}.hl{font-size:17px}.exg{grid-template-columns:1fr}th,td{padding:7px 6px}.seg.big button{padding:8px 12px;font-size:13px}.hide-m{display:none}}
+</style>
+<script src="../nav.js" defer></script>
+<link rel="icon" type="image/png" sizes="32x32" href="../brand/logo/icon-32.png">
+<link rel="stylesheet" href="../brand/brand.css">
+</head>
+<body>
+<div class="wrap">
+<div class="top"><img class="logo" alt="Alpha Pulse" src="../brand/logo/bar-paper.svg"><button class="theme" id="theme" type="button" aria-label="Switch light/dark"><svg class="i-sun" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1"/></svg><svg class="i-moon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M13.5 9.5A5.5 5.5 0 0 1 6.5 2.5a5.5 5.5 0 1 0 7 7z"/></svg></button></div>
+<h1>What's Driving Inflation?</h1>
+<p class="sub">Inflation is how much prices have risen over the past year. This page splits each country's rate into what people spend money on (food, energy, other goods and services) so you can see which part is pushing it up or holding it down.</p>
+
+<details class="ex" id="ex">
+<summary>New to inflation? Start here <small>2 min read</small></summary>
+<div class="exb">
+<div class="exg">
+<div>
+<h3>What the inflation number is</h3>
+<p>Statisticians price a fixed "basket" of everything a typical household buys, every month. The inflation rate is how much that basket costs now compared with the same month a year ago. 3% means the basket costs 3% more than it did a year ago.</p>
+<p>Central banks in the US, UK and euro area all aim for <b>2%</b>. Well above that, they tend to keep interest rates high. Below it, they have room to cut.</p>
+</div>
+<div>
+<h3>What a "contribution" is</h3>
+<p>Each part of the basket adds to the total in proportion to how much people spend on it. Energy is only about 6p in every £1 spent, so even a 20% jump in energy prices adds about 1.2 points (6% × 20%).</p>
+<p>The four contributions add up to the headline rate. That's why a small part with a big price jump can matter as much as a big part with a small one.</p>
+</div>
+</div>
+<div class="exg">
+<div>
+<h3>Why traders watch services and "core"</h3>
+<p><b>Food and energy</b> swing with weather, harvests, oil and gas, and often reverse within a year. Central banks tend to look through those swings.</p>
+<p><b>Services</b> (rent, haircuts, insurance, eating out) mostly reflect wages, so they move slowly and are hard to bring down. <b>Core</b> inflation strips out food and energy to show this underlying trend.</p>
+</div>
+<div>
+<h3>How markets react</h3>
+<p>If services or core inflation run hot, traders expect interest rates to stay higher for longer: bond yields usually rise and the currency often gains. An energy-driven rise worries central banks less, unless it starts to spill into wages and services.</p>
+</div>
+</div>
+</div>
+</details>
+
+<div class="seg big" id="cty"></div>
+<div class="dwarn" id="dwarn" hidden></div>
+
+<div class="card">
+ <p class="hl" id="hl"></p>
+ <p class="hls" id="hls"></p>
+ <h2>What made up the latest rate</h2>
+ <div class="split" id="split"></div>
+ <div class="tiles" id="tiles"></div>
+ <p class="how">Points (pts) are percentage points of the headline rate. "Share of spending" is how much of the basket each group makes up.</p>
+</div>
+
+<div class="card">
+ <h2>How the mix has changed</h2>
+ <p class="hls" style="margin-bottom:12px">Each bar is one month's yearly inflation, split into the four groups. The line is the headline rate and the dashed line is the 2% target. Bars below zero are groups whose prices fell over the year.</p>
+ <div class="ctl"><div class="seg" id="rng"><button data-k="24">2 years</button><button data-k="60" class="on">5 years</button><button data-k="999">Since 2019</button></div></div>
+ <div class="chart" id="ch"></div>
+ <div class="key" id="key"></div>
+</div>
+
+<div class="card">
+ <h2>US, UK and euro area side by side</h2>
+ <p class="hls" style="margin-bottom:4px">Latest month for each. The contribution in points, with each group's own yearly price change underneath. Tap a row to switch the page to it.</p>
+ <div class="tw"><table id="cmp"></table></div>
+</div>
+
+<details class="ex" id="hw">
+<summary>How it's worked out</summary>
+<div class="exb">
+<p style="margin-top:14px"><b>Headline and core rates</b> are the official published figures: US CPI from the Bureau of Labor Statistics, UK CPI from the Office for National Statistics, euro area HICP from Eurostat.</p>
+<p><b>Euro area contributions</b> are Eurostat's own published figures. Food here includes alcohol and tobacco, as Eurostat defines it.</p>
+<p><b>US and UK contributions</b> aren't published in these four groups, so we work them out from the official price indices: each group's share of spending times its own price change over the year. The share of spending is taken from the indices themselves each year. The four parts add up to within 0.1 points of the official rate; any gap is rounding. For the UK we check our food figure against the ONS's own published food contribution, and the two agree to within about 0.05 points.</p>
+<p><b>Groups.</b> Food: groceries and drinks (UK and euro area also include alcohol and tobacco). Energy: petrol, diesel, electricity and gas. Goods: everything else you can hold, such as cars, clothes, furniture, phones and medicines. Services: rent and housing costs, eating out, travel, insurance, healthcare and other services. In the US, rent and housing costs alone are about a third of the whole basket.</p>
+</div>
+</details>
+
+<div class="srcbox" id="stamp"></div>
+<p class="n" id="note"></p>
+<div class="foot">Data: US Bureau of Labor Statistics, UK Office for National Statistics, Eurostat. Checked for new figures every weekday.</div>
+</div>
+<script>
+var $=function(i){return document.getElementById(i)},D,C="us",RNG=60;
+var G=["services","goods","food","energy"];
+var GN={food:"Food",energy:"Energy",goods:"Goods",services:"Services"};
+var GE={food:"Groceries and drinks",energy:"Petrol, electricity, gas",goods:"Cars, clothes, furniture, phones",services:"Rent, eating out, travel, insurance"};
+var META={
+ us:{label:"US",name:"US",bank:"the Fed's",idx:"CPI",src:"US Bureau of Labor Statistics (CPI-U, not seasonally adjusted)",upd:"Monthly, mid-month, 13:30 London (US CPI release)",
+  note:"The Fed's 2% target is for a different measure (PCE), which usually runs a little below CPI. The US did not publish CPI for October 2025 (government shutdown), so that month is blank on the chart, and there is no yearly rate for October 2026 either. The next US figure shown will be November 2026."},
+ uk:{label:"UK",name:"UK",bank:"the Bank of England's",idx:"CPI",src:"Office for National Statistics (CPI, dataset MM23)",upd:"Monthly, mid-month, 07:00 London",note:""},
+ ea:{label:"Euro area",name:"Euro area",bank:"the ECB's",idx:"HICP",src:"Eurostat (HICP, contributions to euro area annual inflation)",upd:"Monthly: flash estimate at the start of the month, final figures mid-month, 10:00 London",note:"Shows Eurostat's final figures, so the newest month appears about two weeks after the flash estimate."}};
+function mname(m,o){return new Date(m+"-15T12:00:00Z").toLocaleDateString("en-GB",Object.assign({timeZone:"UTC"},o||{month:"long",year:"numeric"}))}
+function ldn(iso,o){return new Date(iso).toLocaleString("en-GB",Object.assign({timeZone:"Europe/London"},o))}
+function sg(x,d){d=d==null?2:d;if(Math.abs(x)<Math.pow(10,-d)/2)x=0;return(x>0?"+":x<0?"−":"")+Math.abs(x).toFixed(d)}
+function f1(x){return x==null?"–":x.toFixed(1)+"%"}
+function cvar(g){return"var(--"+g+")"}
+function last(c){return c.months.length-1}
+
+function draw(){
+ var c=D.countries[C],M=META[C],i=last(c),m=c.months[i],h=c.headline[i],p=i-1,hp=c.headline[p],pm=c.months[p];
+ var top=G.slice().sort(function(a,b){return c.contrib[b][i]-c.contrib[a][i]})[0];
+ var tv=c.contrib[top][i];
+ var vs=(h>=3?"well above ":h>2.2?"above ":h>=1.8?"close to ":"below ")+M.bank+" 2% target";
+ // biggest change in contribution vs previous month
+ var mv=G.map(function(g){return[g,c.contrib[g][i]-c.contrib[g][p]]}).sort(function(a,b){return Math.abs(b[1])-Math.abs(a[1])})[0];
+ $("hl").innerHTML=M.name+" inflation was "+h.toFixed(1)+"% in "+mname(m)+", "+vs+". <span>"+GN[top]+" added "+tv.toFixed(1)+" points of it, more than any other group.</span>";
+ var dir=h>hp+0.05?"Up from ":h<hp-0.05?"Down from ":"Unchanged from ";
+ var why=Math.abs(mv[1])>=0.1?" The biggest change: "+GN[mv[0]].toLowerCase()+" "+(mv[1]>0?"added":"took off")+" "+Math.abs(mv[1]).toFixed(1)+" points more than the month before.":"";
+ if(Math.abs(mv[1])>=0.1&&mv[1]<0)why=" The biggest change: "+GN[mv[0]].toLowerCase()+" added "+Math.abs(mv[1]).toFixed(1)+" points less than the month before.";
+ $("hls").textContent=dir+hp.toFixed(1)+"% in "+mname(pm,{month:"long"})+"."+why+(c.core[i]!=null?" Core inflation (without food and energy): "+c.core[i].toFixed(1)+"%.":"");
+ split(c,i);tiles(c,i,p);chart();cmp();
+ var asof=mname(m);
+ $("stamp").innerHTML='<div><span>Source</span>'+M.src+'</div><div><span>Updates</span>'+M.upd+'</div><div><span>Latest data</span><b>'+asof+'</b></div><div><span>Last refreshed</span><b>'+ldn(D.generated,{weekday:"short",day:"numeric",month:"short"}).replace(",","")+', '+ldn(D.generated,{hour:"2-digit",minute:"2-digit"})+' London</b></div>';
+ $("note").textContent=M.note;
+ $("dwarn").hidden=!c.stale;if(c.stale)$("dwarn").innerHTML="<b>Data warning.</b> The latest "+M.label+" figures could not be fetched, so this shows the last ones we have.";
+}
+
+function split(c,i){
+ var W=Math.max(300,$("split").clientWidth||1000),H=86,pos=0,neg=0;G.forEach(function(g){var v=c.contrib[g][i];if(v>0)pos+=v;else neg+=v});
+ var hi=Math.max(pos,2.4,c.headline[i])*1.04,lo=Math.min(neg,0),L=0,R=W,sx=function(v){return L+(v-lo)/(hi-lo)*(R-L)};
+ var s='',x=0,y0=22,bh=34;
+ // positives left to right from zero, negatives left of zero
+ var xp=0,xn=0;
+ G.forEach(function(g){var v=c.contrib[g][i];var a,b;if(v>=0){a=xp;b=xp+v;xp=b}else{b=xn;a=xn+v;xn=a}
+  var X=sx(a),w=Math.max(sx(b)-sx(a),0);
+  s+='<rect x="'+X.toFixed(1)+'" y="'+y0+'" width="'+w.toFixed(1)+'" height="'+bh+'" fill="'+cvar(g)+'" stroke="var(--card)" stroke-width="2"><title>'+GN[g]+' '+sg(v)+' pts</title></rect>';
+  if(w>34)s+='<text x="'+(X+7).toFixed(1)+'" y="'+(y0+21)+'" class="sl">'+(w>110?GN[g]+' ':'')+sg(v,1)+'</text>';
+ });
+ var tx=sx(2);
+ s+='<line x1="'+tx+'" x2="'+tx+'" y1="'+(y0-8)+'" y2="'+(y0+bh+8)+'" stroke="var(--text)" stroke-width="1.5" stroke-dasharray="3 3"/>';
+ s+='<text x="'+tx+'" y="'+(y0-11)+'" text-anchor="middle">2% target</text>';
+ s+='<line x1="'+sx(0)+'" x2="'+sx(0)+'" y1="'+(y0-4)+'" y2="'+(y0+bh+4)+'" stroke="var(--muted)"/>';
+ var hx=sx(c.headline[i]);
+ s+='<text x="'+Math.min(hx,W-4)+'" y="'+(y0+bh+22)+'" text-anchor="'+(hx>W-60?"end":"middle")+'" style="fill:var(--text);font-weight:700;font-size:13px">Total '+c.headline[i].toFixed(1)+'%</text>';
+ s+='<text x="'+sx(0)+'" y="'+(y0+bh+22)+'" text-anchor="middle">0</text>';
+ $("split").innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Contributions to inflation">'+s+'</svg>';
+}
+
+function tiles(c,i,p){
+ $("tiles").innerHTML=G.map(function(g){var v=c.contrib[g][i],d=v-c.contrib[g][p],r=c.rate[g][i],sh=c.share?c.share[g]:null;
+  var ch=Math.abs(d)<0.05?"No change vs "+mname(c.months[p],{month:"short"}):'<span style="color:var(--'+(d>0?"down":"up")+')">'+(d>0?"▲ ":"▼ ")+Math.abs(d).toFixed(2)+'</span> pts vs '+mname(c.months[p],{month:"short"});
+  return '<div class="tile" style="--c:'+cvar(g)+'"><div class="nm"><i></i>'+GN[g]+'</div><b>'+sg(v)+' <small>pts</small></b>'+
+  '<div class="ln">Prices '+(r>=0?"up ":"down ")+Math.abs(r).toFixed(1)+'% <span>on a year ago</span></div>'+
+  (sh?'<div class="ln">'+sh.toFixed(0)+'% <span>of spending</span></div>':'')+
+  '<div class="ln">'+ch+'</div><div class="eg">'+GE[g]+'</div></div>'}).join("");
+}
+
+function ticks(lo,hi,n){var st=[.5,1,2,5,10],r=(hi-lo)/n,s=st.find(function(x){return x>=r})||10,o=[];for(var v=Math.ceil(lo/s-1e-9)*s;v<=hi+1e-9;v+=s)o.push(+v.toFixed(4));return o}
+function chart(){
+ var c=D.countries[C],n=c.months.length,m0=c.months[n-1];
+ // build a continuous month axis so missing months show as gaps
+ var all=[],mm=c.months[0];while(mm<=m0){all.push(mm);var y=+mm.slice(0,4),mo=+mm.slice(5);mo++;if(mo>12){mo=1;y++}mm=y+"-"+(mo<10?"0":"")+mo}
+ all=all.slice(-Math.min(RNG,all.length));
+ var at={};c.months.forEach(function(m,k){at[m]=k});
+ var W=Math.max(320,$("ch").clientWidth||1000),mob=W<600,H=mob?260:340,L=mob?30:36,R=8,T=10,B=24;
+ var lo=0,hi=2.5;all.forEach(function(m){var k=at[m];if(k==null)return;var p=0,q=0;G.forEach(function(g){var v=c.contrib[g][k];if(v>0)p+=v;else q+=v});hi=Math.max(hi,p,c.headline[k]||0);lo=Math.min(lo,q,c.headline[k]||0)});
+ var tk=ticks(lo,hi,5);lo=Math.min(lo,tk[0]);hi=Math.max(hi,tk[tk.length-1]);
+ var sy=function(v){return T+(hi-v)/(hi-lo)*(H-T-B)},bw=(W-L-R)/all.length,sx=function(j){return L+j*bw};
+ var s='';
+ tk.forEach(function(v){s+='<line class="gl" x1="'+L+'" x2="'+(W-R)+'" y1="'+sy(v)+'" y2="'+sy(v)+'"/><text x="'+(L-6)+'" y="'+(sy(v)+4)+'" text-anchor="end">'+v+'%</text>'});
+ var gap=bw>6?Math.min(2,bw*.2):0;
+ all.forEach(function(m,j){var k=at[m];if(k==null)return;var yp=0,yn=0;
+  G.forEach(function(g){var v=c.contrib[g][k],a,b;if(v>=0){a=yp;b=yp+v;yp=b}else{b=yn;a=yn+v;yn=a}
+   s+='<rect x="'+(sx(j)+gap/2).toFixed(1)+'" width="'+Math.max(bw-gap,.5).toFixed(1)+'" y="'+sy(b).toFixed(1)+'" height="'+Math.max(sy(a)-sy(b),0).toFixed(1)+'" fill="'+cvar(g)+'"/>'});
+ });
+ s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+sy(0)+'" y2="'+sy(0)+'" stroke="var(--muted)"/>';
+ s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+sy(2)+'" y2="'+sy(2)+'" stroke="var(--text2)" stroke-width="1.2" stroke-dasharray="4 4"/>';
+ var path='',pen=false;all.forEach(function(m,j){var k=at[m];if(k==null||c.headline[k]==null){pen=false;return}path+=(pen?"L":"M")+(sx(j)+bw/2).toFixed(1)+" "+sy(c.headline[k]).toFixed(1);pen=true});
+ s+='<path d="'+path+'" fill="none" stroke="var(--bg)" stroke-width="4.5" stroke-linejoin="round"/><path d="'+path+'" fill="none" stroke="var(--text)" stroke-width="2" stroke-linejoin="round"/>';
+ // x labels: Januarys
+ var every=all.length>40?(mob?2:1):1;
+ all.forEach(function(m,j){if(m.slice(5)==="01"&&(+m.slice(0,4))%every===0)s+='<text x="'+(sx(j)+2)+'" y="'+(H-6)+'">'+m.slice(0,4)+'</text><line x1="'+sx(j)+'" x2="'+sx(j)+'" y1="'+(H-B)+'" y2="'+(H-B+4)+'" stroke="var(--muted)"/>';
+  else if(all.length<=24&&m.slice(5)==="07")s+='<text x="'+(sx(j)+2)+'" y="'+(H-6)+'">Jul</text>'});
+ s+='<rect id="hv" x="0" y="'+T+'" width="0" height="'+(H-T-B)+'" fill="rgba(var(--accrgb),.08)"/>';
+ $("ch").innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Contributions over time">'+s+'</svg><div class="tip" id="tip" hidden></div>';
+ var sv=$("ch").querySelector("svg");
+ sv.onmousemove=sv.ontouchstart=function(e){var r=sv.getBoundingClientRect(),cx=(e.touches?e.touches[0].clientX:e.clientX)-r.left,x=cx*W/r.width,j=Math.floor((x-L)/bw);
+  if(j<0||j>=all.length)return;var k=at[all[j]],tp=$("tip"),hv=$("hv");hv.setAttribute("x",sx(j));hv.setAttribute("width",bw);
+  if(k==null){tp.innerHTML="<b>"+mname(all[j])+"</b><br>No data this month";}
+  else tp.innerHTML="<b>"+mname(all[j])+"</b><table><tr><td>Inflation</td><td><b>"+c.headline[k].toFixed(1)+"%</b></td></tr>"+G.map(function(g){return'<tr><td><i style="background:'+cvar(g)+'"></i>'+GN[g]+"</td><td>"+sg(c.contrib[g][k])+" pts</td></tr>"}).join("")+(c.core[k]!=null?"<tr><td>Core</td><td>"+c.core[k].toFixed(1)+"%</td></tr>":"")+"</table>";
+  tp.hidden=false;var tw=tp.offsetWidth,lx=cx+14;if(lx+tw>r.width)lx=cx-tw-14;tp.style.left=Math.max(0,lx)+"px";tp.style.top="6px"};
+ sv.onmouseleave=function(){$("tip").hidden=true;$("hv").setAttribute("width",0)};
+ $("key").innerHTML=G.map(function(g){return'<span><i style="background:'+cvar(g)+'"></i>'+GN[g]+'</span>'}).join("")+'<span><i class="ln"></i>Inflation</span><span><i class="tg"></i>2% target</span>';
+}
+
+function cmp(){
+ var h='<thead><tr><th></th><th>Inflation</th>'+G.map(function(g){return'<th><i style="background:'+cvar(g)+'"></i>'+GN[g]+'</th>'}).join("")+'<th class="hide-m">Core</th></tr></thead><tbody>';
+ ["us","uk","ea"].forEach(function(k){var c=D.countries[k];if(!c)return;var i=last(c);
+  h+='<tr data-k="'+k+'"'+(k===C?' class="on"':'')+'><td>'+META[k].label+' <small>'+mname(c.months[i],{month:"short",year:"2-digit"})+'</small></td><td><b>'+c.headline[i].toFixed(1)+'%</b></td>'+
+   G.map(function(g){return'<td>'+sg(c.contrib[g][i],1)+'<small>'+(c.rate[g][i]>=0?"+":"−")+Math.abs(c.rate[g][i]).toFixed(1)+'%</small></td>'}).join("")+'<td class="hide-m">'+f1(c.core[i])+'</td></tr>'});
+ $("cmp").innerHTML=h+'</tbody>';
+ [].forEach.call($("cmp").querySelectorAll("tbody tr"),function(tr){tr.onclick=function(){setC(tr.dataset.k);window.scrollTo({top:0,behavior:"smooth"})}});
+}
+
+function setC(k){C=k;[].forEach.call($("cty").children,function(b){b.classList.toggle("on",b.dataset.k===k)});try{history.replaceState(null,"","#"+k)}catch(e){}draw()}
+$("cty").innerHTML=["us","uk","ea"].map(function(k){return'<button data-k="'+k+'">'+META[k].label+'</button>'}).join("");
+$("cty").onclick=function(e){var b=e.target.closest("button");if(b)setC(b.dataset.k)};
+$("rng").onclick=function(e){var b=e.target.closest("button");if(!b)return;RNG=+b.dataset.k;[].forEach.call($("rng").children,function(x){x.classList.toggle("on",x===b)});chart()};
+var rt;addEventListener("resize",function(){clearTimeout(rt);rt=setTimeout(function(){var c=D.countries[C];split(c,last(c));chart()},120)});
+fetch("data.json?v="+Date.now()).then(function(r){return r.json()}).then(function(d){D=d;var h=location.hash.slice(1);setC(D.countries[h]?h:"us")})
+ .catch(function(){$("hl").textContent="Could not load the data. Try refreshing the page."});
+</script>
+</body>
+</html>
