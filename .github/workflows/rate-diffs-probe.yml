@@ -1,0 +1,25 @@
+name: "Test - rate differentials sources"
+on:
+  push:
+    branches: [claude/project-thread-uzlhv2]
+    paths: [rate-diffs/probe.py, .github/workflows/rate-diffs-probe.yml]
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: rate-diffs
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests websocket-client
+      - run: python probe.py
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          NO_PAGES: "1"
+        run: bash ../.github/save.sh "Rate diffs source test results" probe.json probe-report.txt
