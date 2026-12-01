@@ -193,3 +193,6 @@ tv1001699536801,2026-12-01T07:00:00Z,GB,Nationwide Housing Prices YoY,Nov,0,0.1,
 tv1001661475801,2026-12-01T08:30:00Z,CH,procure.ch Manufacturing PMI,Nov,56.7,56.6,56.7,,,medium
 tv1001658355402,2026-12-01T10:00:00Z,EU,Core Inflation Rate YoY Flash,Nov,2.4,2.6,2.5,%,,medium
 tv1001658355404,2026-12-01T10:00:00Z,EU,Inflation Rate YoY Flash,Nov,3.7,3.9,4,%,,key
+tv1001650049601,2026-12-01T15:00:00Z,US,ISM Manufacturing Employment,Nov,54.2,52.5,52.4,,,medium
+tv1001650049604,2026-12-01T15:00:00Z,US,ISM Manufacturing PMI,Nov,55.4,55,55.5,,,key
+tv1001668385001,2026-12-01T15:00:00Z,US,JOLTs Job Openings,Oct,7.739,7.45,7.525,,M,key
