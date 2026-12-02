@@ -1,0 +1,23 @@
+name: "TEMP probe yield curve fix"
+on:
+  push:
+    branches: [claude/project-thread-79z7kt]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: yield-curve
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests openpyxl
+      - run: |
+          for y in 2024 2025 2026; do curl -s -o /dev/null -w "$y %{http_code}\n" -A "Mozilla/5.0" "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/$y/all?type=daily_treasury_yield_curve&field_tdr_date_value=$y&page&_format=csv"; done
+      - env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+        run: |
+          python build.py
+          python -c "import build; print('fred', sorted(build.fred_recent('2026-11-20').items())[-3:])"
