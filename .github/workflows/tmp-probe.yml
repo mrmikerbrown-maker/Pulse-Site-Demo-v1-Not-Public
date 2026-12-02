@@ -5,16 +5,6 @@ on:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: yield-curve
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - run: pip install requests openpyxl
-      - run: |
-          B=https://home.treasury.gov/resource-center/data-chart-center/interest-rates
-          for u in "$B/pages/xml?data=daily_treasury_yield_curve&field_tdr_date_value=2026" "$B/TextView?type=daily_treasury_yield_curve&field_tdr_date_value=2026" "$B/daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve&field_tdr_date_value=2026&_format=csv" "$B/daily-treasury-rates.csv/all/2026?type=daily_treasury_yield_curve&field_tdr_date_value=2026&page&_format=csv" "$B/daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve&field_tdr_date_value_month=202612&page&_format=csv" "$B/daily-treasury-rates.csv/all/all?type=daily_treasury_yield_curve&field_tdr_date_value=all&page&_format=csv"; do curl -s -o out.txt -w "PROBE %{http_code} %{size_download} " -A "Mozilla/5.0" "$u"; echo "$u" | cut -c60-200; head -c 300 out.txt | tr '\n' ' '; echo; done
-          curl -s -A "Mozilla/5.0" "$B/TextView?type=daily_treasury_yield_curve&field_tdr_date_value=2026" | grep -o 'href="[^"]*csv[^"]*"' | head -5 | sed 's/^/LINK /'
+      - run: pip install requests && python .github/workflows/tmp-probe.py
