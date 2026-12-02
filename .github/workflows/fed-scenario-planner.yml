@@ -21,7 +21,9 @@ jobs:
       - run: python build_data.py
       # Fed-day history: adds each new meeting's surprise and refits the market reactions.
       # If it fails, the last good fomc.json stays and the pricing above is still saved.
-      - run: python fomc_history.py
+      - env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}   # 2y/10y Treasury yield history
+        run: python fomc_history.py
         continue-on-error: true
       - env:
           GH_TOKEN: ${{ github.token }}

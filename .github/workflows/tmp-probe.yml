@@ -7,4 +7,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: pip install requests && python .github/workflows/tmp-probe.py
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests openpyxl pandas numpy
+      - env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+        run: |
+          cd yield-curve && python build.py && python -c "import json;d=json.load(open('data.json'));h=d['us']['hist'];print('USHIST',h['dates'][-3:],h['y'][-3:],len(h['dates']),h['src'])"
+          cd ../fed-scenario-planner && python fomc_history.py 2>&1 | tail -4

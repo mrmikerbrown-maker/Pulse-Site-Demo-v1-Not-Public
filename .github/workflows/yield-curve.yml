@@ -21,7 +21,7 @@ jobs:
           python-version: "3.12"
       - run: pip install requests openpyxl
       - env:
-          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}   # backup source for the US curve
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}   # US yield history comes from FRED
         run: python build.py
       - env:
           GH_TOKEN: ${{ github.token }}
