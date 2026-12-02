@@ -38,15 +38,19 @@ def yahoo(tk, start=START):
 
 
 def treasury():
-    fr = []
-    for yr in range(int(START[:4]), dt.date.today().year + 1):
-        r = fetch(f"https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/{yr}/all",
-                  {"type": "daily_treasury_yield_curve", "field_tdr_date_value": yr, "page": "", "_format": "csv"})
-        fr.append(pd.read_csv(io.StringIO(r.text))[["Date", "2 Yr", "10 Yr"]])
-    df = pd.concat(fr)
-    df["Date"] = pd.to_datetime(df["Date"], format="%m/%d/%Y")
-    df = df.dropna().sort_values("Date").drop_duplicates("Date").set_index("Date")
-    return df["2 Yr"].astype(float), df["10 Yr"].astype(float)
+    """2- and 10-year Treasury yields (constant maturity, the same daily curve Treasury publishes) from FRED.
+    Treasury's own CSV download stopped working on 1 Dec 2026 (every year returns 404)."""
+    import os
+    key = os.environ.get("FRED_API_KEY")
+    if not key:
+        raise RuntimeError("no FRED_API_KEY")
+    out = []
+    for sid in ("DGS2", "DGS10"):
+        obs = fetch("https://api.stlouisfed.org/fred/series/observations",
+                    {"series_id": sid, "api_key": key, "file_type": "json", "observation_start": START}).json()["observations"]
+        s = pd.Series({pd.Timestamp(o["date"]): float(o["value"]) for o in obs if o["value"] not in ("", ".")}, dtype=float)
+        out.append(s.sort_index())
+    return out[0], out[1]
 
 
 def ecb_fx():
@@ -179,7 +183,7 @@ def main():
            "n": int(f["y2"]["n"]), "from": f["y2"]["from"], "last_meeting": t["date"].iloc[-1],
            "crisis_left_out": list(CRISIS), "msg_sd": msd, "fit": f, "events": events,
            "sources": "Decision surprises: SF Fed monetary policy surprises (Bauer-Swanson) to 2023, then 30-day "
-                      "fed funds futures. Market moves: S&P 500 (Yahoo Finance) and Treasury yields (US Treasury) close to close "
+                      "fed funds futures. Market moves: S&P 500 (Yahoo Finance) and Treasury yields (US Treasury, via FRED) close to close "
                       "on the day; FX (ECB reference rates) and gold (COMEX settlement, Yahoo) from the fix before the "
                       "decision to the next one after it."}
     with open("fomc.json", "w") as fh:
