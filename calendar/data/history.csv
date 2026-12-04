@@ -209,3 +209,6 @@ tv1001680887701,2026-12-03T00:30:00Z,AU,Balance of Trade,Oct,1.538,1.6,2.775,A$,
 tv1001695588902,2026-12-03T13:30:00Z,US,Initial Jobless Claims,w/o Nov 23,181,195,191,,K,medium
 tv1001661049504,2026-12-03T15:00:00Z,US,Factory Orders MoM,Oct,1,0.4,2,%,,medium
 tv1001650998403,2026-12-03T15:00:00Z,US,ISM Services PMI,Nov,55.8,54.5,54.5,,,key
+tv1001661516502,2026-12-04T07:00:00Z,SE,CPI with fixed interest rate MoM Flash,Nov,0.6,0.6,0,%,,medium
+tv1001661516505,2026-12-04T07:00:00Z,SE,CPIF ex Energy YoY Prel,Nov,0.2,0.5,0.1,%,,medium
+tv1001661516504,2026-12-04T07:00:00Z,SE,Core Inflation Rate MoM Flash,Nov,-0.5,-0.2,-0.2,%,,medium
