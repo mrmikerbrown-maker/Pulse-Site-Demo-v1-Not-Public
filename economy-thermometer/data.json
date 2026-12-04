@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-03T07:29:30Z",
+ "generated": "2026-12-04T07:27:36Z",
  "demo": false,
  "schema": 3,
  "history_years": 10,
@@ -197,8 +197,8 @@
    },
    "rate": {
     "value": 4.0,
-    "asof": "2026-10",
-    "asof_label": "Oct 2026",
+    "asof": "2026-11",
+    "asof_label": "Nov 2026",
     "last_change": {
      "asof": "2026-09",
      "asof_label": "Sep 2026",
@@ -2429,8 +2429,8 @@
    },
    "rate": {
     "value": 2.5,
-    "asof": "2026-10",
-    "asof_label": "Oct 2026",
+    "asof": "2026-11",
+    "asof_label": "Nov 2026",
     "last_change": {
      "asof": "2026-09",
      "asof_label": "Sep 2026",
@@ -4692,13 +4692,13 @@
     "stale": false
    },
    "rate": {
-    "value": 3.75,
-    "asof": "2026-10",
-    "asof_label": "Oct 2026",
+    "value": 4.0,
+    "asof": "2026-11",
+    "asof_label": "Nov 2026",
     "last_change": {
-     "asof": "2025-12",
-     "asof_label": "Dec 2025",
-     "bp": -25
+     "asof": "2026-11",
+     "asof_label": "Nov 2026",
+     "bp": 25
     },
     "since_label": "Jan 2021",
     "kept": false
@@ -6935,8 +6935,8 @@
    },
    "rate": {
     "value": 1.25,
-    "asof": "2026-10",
-    "asof_label": "Oct 2026",
+    "asof": "2026-11",
+    "asof_label": "Nov 2026",
     "last_change": {
      "asof": "2026-09",
      "asof_label": "Sep 2026",
@@ -9100,8 +9100,8 @@
    },
    "rate": {
     "value": 0.0,
-    "asof": "2026-10",
-    "asof_label": "Oct 2026",
+    "asof": "2026-11",
+    "asof_label": "Nov 2026",
     "last_change": {
      "asof": "2025-06",
      "asof_label": "Jun 2025",
@@ -10289,8 +10289,8 @@
    },
    "rate": {
     "value": 2.5,
-    "asof": "2026-10",
-    "asof_label": "Oct 2026",
+    "asof": "2026-11",
+    "asof_label": "Nov 2026",
     "last_change": {
      "asof": "2026-10",
      "asof_label": "Oct 2026",
@@ -15019,8 +15019,8 @@
    },
    "rate": {
     "value": 4.5,
-    "asof": "2026-10",
-    "asof_label": "Oct 2026",
+    "asof": "2026-11",
+    "asof_label": "Nov 2026",
     "last_change": {
      "asof": "2026-09",
      "asof_label": "Sep 2026",
@@ -17256,13 +17256,13 @@
     "stale": false
    },
    "rate": {
-    "value": 1.75,
-    "asof": "2026-10",
-    "asof_label": "Oct 2026",
+    "value": 2.0,
+    "asof": "2026-11",
+    "asof_label": "Nov 2026",
     "last_change": {
-     "asof": "2025-10",
-     "asof_label": "Oct 2025",
-     "bp": -25
+     "asof": "2026-11",
+     "asof_label": "Nov 2026",
+     "bp": 25
     },
     "since_label": "Jan 2021",
     "kept": false
