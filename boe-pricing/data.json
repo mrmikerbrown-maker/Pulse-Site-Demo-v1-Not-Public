@@ -1,5 +1,9 @@
 {
- "generated": "2026-12-04T13:56:33Z",
+ "generated": "2026-12-04T21:34:53Z",
+ "sonia": {
+  "value": 3.9859,
+  "date": "2026-12-02"
+ },
  "bank_rate": {
   "value": 4.0,
   "date": "2026-12-03"
@@ -17,7 +21,7 @@
    "2027-12-16"
   ],
   "rates": [
-   4.2,
+   4.1853,
    4.362,
    4.5119,
    4.645,
@@ -27,14 +31,14 @@
    4.9149,
    4.9364
   ],
-  "effr": 4.1584,
-  "base": 4.1584,
+  "effr": 4.0256,
+  "base": 4.0256,
   "asof": "2026-12-03",
   "compare": {
    "1w ago": {
     "asof": "2026-11-26",
     "rates": [
-     4.2275,
+     4.2223,
      4.3662,
      4.4993,
      4.618,
@@ -62,8 +66,5 @@
   },
   "source": "Bank of England daily OIS curve (instantaneous forward SONIA, short end)"
  },
- "problems": [
-  "sonia",
-  "bank_rate"
- ]
+ "problems": []
 }
