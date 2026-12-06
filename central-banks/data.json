@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-05T20:58:38Z",
+ "generated": "2026-12-06T01:50:27Z",
  "demo": false,
  "history_start": "2019-01-01",
  "banks": [
@@ -285,6 +285,10 @@
    ],
    "steps": [
     [
+     "2019-01-01",
+     0.0
+    ],
+    [
      "2019-01-02",
      0.75
     ],
@@ -448,7 +452,8 @@
     ]
    ],
    "last_meeting_on_file": "2027-12-17",
-   "source": "BIS JP"
+   "source": "BIS JP",
+   "stale": true
   },
   {
    "code": "CHF",
@@ -456,7 +461,7 @@
    "name": "Swiss National Bank",
    "rate_name": "SNB policy rate",
    "rate": 0.0,
-   "asof": "2026-12-01",
+   "asof": "2026-11-27",
    "last": {
     "date": "2026-09-24",
     "bp": 0,
@@ -477,6 +482,10 @@
    "steps": [
     [
      "2019-01-01",
+     0.0
+    ],
+    [
+     "2019-06-13",
      -0.75
     ],
     [
@@ -524,12 +533,12 @@
      0.0
     ],
     [
-     "2026-12-01",
+     "2026-11-27",
      0.0
     ]
    ],
    "last_meeting_on_file": "2027-12-16",
-   "source": "BIS CH"
+   "source": "own feed"
   },
   {
    "code": "CAD",
@@ -682,6 +691,10 @@
     "2027-08-10T04:30:00Z"
    ],
    "steps": [
+    [
+     "2019-01-01",
+     0.0
+    ],
     [
      "2019-01-02",
      1.5
@@ -942,7 +955,8 @@
     ]
    ],
    "last_meeting_on_file": "2027-12-08",
-   "source": "BIS NZ"
+   "source": "BIS NZ",
+   "stale": true
   },
   {
    "code": "NOK",
@@ -970,6 +984,10 @@
     "2027-08-19T08:00:00Z"
    ],
    "steps": [
+    [
+     "2019-01-01",
+     0.0
+    ],
     [
      "2019-01-02",
      0.75
@@ -1105,6 +1123,10 @@
    ],
    "steps": [
     [
+     "2019-01-01",
+     0.0
+    ],
+    [
      "2019-01-02",
      -0.5
     ],
@@ -1194,22 +1216,24 @@
   }
  ],
  "log": [
-  "OK   BIS policy rates (AU, CA, CH, GB, JP, NO, NZ, SE)",
+  "FAIL BIS policy rates: IncompleteRead(11834514 bytes read)",
   "FAIL USD: could not fetch https://fred.stlouisfed.org/graph/fredgraph.csv?id=DFEDTARU&cosd=2019-01-01 (The read operation timed out)",
   "     USD: kept yesterday's figures",
   "FAIL EUR: could not fetch https://fred.stlouisfed.org/graph/fredgraph.csv?id=ECBDFR&cosd=2019-01-01 (The read operation timed out)",
   "     EUR: kept yesterday's figures",
   "OK   GBP  own feed: 4.0% as of 2026-12-03",
   "OK   GBP  BoE       4.0% as of 2026-12-03 (own feed), last: {'date': '2026-11-05', 'bp': 25, 'kind': 'hike'}",
-  "OK   JPY  BoJ       1.25% as of 2026-12-01 (BIS JP), last: {'date': '2026-10-30', 'bp': 0, 'kind': 'hold'}",
+  "FAIL JPY: no BIS data for JP",
+  "     JPY: kept yesterday's figures",
   "OK   CHF  own feed: 0.0% as of 2026-11-27",
-  "OK   CHF  SNB       0.0% as of 2026-12-01 (BIS CH), last: {'date': '2026-09-24', 'bp': 0, 'kind': 'hold'}",
+  "OK   CHF  SNB       0.0% as of 2026-11-27 (own feed), last: {'date': '2026-09-24', 'bp': 0, 'kind': 'hold'}",
   "OK   CAD  own feed: 2.5% as of 2026-12-03",
   "OK   CAD  BoC       2.5% as of 2026-12-03 (own feed), last: {'date': '2026-10-28', 'bp': 25, 'kind': 'hike'}",
   "NOTE CAD: meeting dates in config.json run out on 2026-12-09, add the next year's",
   "OK   AUD  own feed: 4.85% as of 2026-12-03",
   "OK   AUD  RBA       4.85% as of 2026-12-03 (own feed), last: {'date': '2026-11-03', 'bp': 25, 'kind': 'hike'}",
-  "OK   NZD  RBNZ      2.75% as of 2026-11-27 (BIS NZ), last: {'date': '2026-10-28', 'bp': 0, 'kind': 'hold'}",
+  "FAIL NZD: no BIS data for NZ",
+  "     NZD: kept yesterday's figures",
   "OK   NOK  own feed: 4.5% as of 2026-12-03",
   "OK   NOK  Norges    4.5% as of 2026-12-03 (own feed), last: {'date': '2026-11-05', 'bp': 0, 'kind': 'hold'}",
   "OK   SEK  own feed: 2.0% as of 2026-12-04",
