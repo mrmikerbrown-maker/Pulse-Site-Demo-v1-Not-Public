@@ -105,6 +105,16 @@ var MORE=[
    ["#g3","<b>What happened next</b>: every past release split into above forecast, in line and below forecast, and how often the first move kept going, held or faded."],
    ["#tbody","<b>Every release</b> since 2015. Click one to replay it at the top."]],
   tip:"A surprise of the same size doesn't always get the same reaction: what else is going on that day matters too."},
+ {path:"inflation-drivers/",name:"What's Driving Inflation?",
+  why:"The inflation number tells you how fast prices are rising, but not why. Central banks react very differently to a jump in petrol prices than to rising rents and wages, so traders always look at what is behind the number.",
+  pts:[
+   ["#cty","<b>Pick a country</b>: the US, the UK or the euro area."],
+   ["#hl","<b>The headline</b> gives the latest inflation rate and which group added the most to it."],
+   ["#split","<b>The bar</b> shows how services, goods, food and energy add up to the total, against the 2% target."],
+   ["#tiles","<b>Each group</b>: how many points it added, how much its prices rose over the year and its share of spending."],
+   ["#ch","<b>The chart</b> shows how the mix has changed month by month. Hover or tap a bar for the numbers."],
+   ["#cmp","<b>Side by side</b>: the latest split for all three economies. Tap a row to switch to it."]],
+  tip:"Watch services: they mostly follow wages, so they are the slowest part to come down and the one central banks worry about most."},
  {path:"surprises/",name:"Data Surprises",
   why:"Markets do not react to an economic number itself, only to how far it lands from what was expected. This page lets you play with that gap and see how markets usually respond.",
   pts:[

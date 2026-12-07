@@ -62,6 +62,8 @@ AREAS = [
     {"id": "surprises", "name": "Data Surprises", "page": "surprises/"},
     {"id": "release-playback", "name": "Release Playback", "page": "release-playback/",
      "workflows": ["release-playback.yml"]},
+    {"id": "inflation-drivers", "name": "What's Driving Inflation?", "page": "inflation-drivers/",
+     "workflows": ["inflation-drivers.yml"]},
     {"id": "thermometer", "name": "Economy Thermometer", "page": "economy-thermometer/",
      "workflows": ["economy-thermometer.yml"]},
     {"id": "central-banks", "name": "Central banks overview", "page": "central-banks/",
@@ -313,6 +315,11 @@ def data_checks(area_id, problems):
         if d:
             check_generated(d, "release-playback", "Release playback data", 30, True, problems)
             check_problem_list(d, "release-playback", "Release playback data", problems)
+    elif area_id == "inflation-drivers":
+        d = get_json("inflation-drivers/data.json", problems, "Inflation drivers data")
+        if d:
+            check_generated(d, "inflation-drivers", "Inflation drivers data", 30, True, problems)
+            check_problem_list(d, "inflation-drivers", "Inflation drivers data", problems)
     elif area_id == "yield-curve":
         d = get_json("yield-curve/data.json", problems, "Yield curve data")
         if d:
