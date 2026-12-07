@@ -57,9 +57,14 @@ h2{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute
 .tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;color:var(--text2);white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.25);font-variant-numeric:tabular-nums;z-index:5}
 .tip b{color:var(--text)}.tip td{padding:1px 0 1px 12px;text-align:right}.tip td:first-child{padding-left:0;text-align:left}
 .tip i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:-1px}
-.key{display:flex;gap:8px 16px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:10px}
+.key{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:10px}
 .key i{display:inline-block;width:10px;height:10px;border-radius:2px;vertical-align:-1px;margin-right:6px}
 .key i.ln{width:18px;height:0;border-radius:0;border-top:2px solid var(--text);vertical-align:middle}
+.key .kb{font:inherit;font-size:12px;color:var(--text2);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px 10px 3px 8px;cursor:pointer}
+.key .kb:hover{border-color:var(--muted)}
+.key .kb.off{color:var(--dim);text-decoration:line-through;opacity:.7}.key .kb.off i{background:transparent!important;border:1.5px solid var(--dim)}
+.key i.dl{width:18px;height:0;border-radius:0;border-top:1.5px solid var(--muted);vertical-align:middle}
+.how b{color:var(--text);font-weight:500}
 .key i.tg{width:18px;height:0;border-radius:0;border-top:1.5px dashed var(--muted);vertical-align:middle}
 .how{font-size:12px;color:var(--muted);margin:8px 0 0;max-width:90ch}
 /* table */
@@ -145,15 +150,18 @@ tbody tr{cursor:pointer}
 
 <div class="card">
  <h2>How the mix has changed</h2>
- <p class="hls" style="margin-bottom:12px">Each bar is one month's yearly inflation, split into the four groups. The line is the headline rate and the dashed line is the 2% target. Bars below zero are groups whose prices fell over the year.</p>
- <div class="ctl"><div class="seg" id="rng"><button data-k="24">2 years</button><button data-k="60" class="on">5 years</button><button data-k="999">Since 2019</button></div></div>
+ <p class="hls" style="margin-bottom:12px">Switch between how much each group added to inflation, and how fast each group's own prices are rising over the year or the month.</p>
+ <div class="ctl"><div class="seg" id="vw"><button data-k="pts" class="on">Contribution</button><button data-k="yoy">Yearly rate</button><button data-k="mom">Monthly rate</button></div><span style="width:6px"></span><div class="seg" id="rng"><button data-k="24">2 years</button><button data-k="60" class="on">5 years</button><button data-k="999">Since 2019</button></div></div>
  <div class="chart" id="ch"></div>
  <div class="key" id="key"></div>
+ <p class="how" id="chx"></p>
 </div>
 
 <div class="card">
  <h2>US, UK and euro area side by side</h2>
- <p class="hls" style="margin-bottom:4px">Latest month for each. The contribution in points, with each group's own yearly price change underneath. Tap a row to switch the page to it.</p>
+ <p class="hls" style="margin-bottom:10px">Latest month for each. Tap a row to switch the page to it.</p>
+ <div class="ctl"><div class="seg" id="vw2"><button data-k="pts" class="on">Contribution</button><button data-k="yoy">Yearly rate</button><button data-k="mom">Monthly rate</button></div></div>
+ <p class="how" id="cmpx" style="margin:0"></p>
  <div class="tw"><table id="cmp"></table></div>
 </div>
 
@@ -229,66 +237,111 @@ function split(c,i){
 }
 
 function tiles(c,i,p){
- $("tiles").innerHTML=G.map(function(g){var v=c.contrib[g][i],d=v-c.contrib[g][p],r=c.rate[g][i],sh=c.share?c.share[g]:null;
+ var mo=c.mom||{};
+ $("tiles").innerHTML=G.map(function(g){var v=c.contrib[g][i],d=v-c.contrib[g][p],r=c.rate[g][i],sh=c.share?c.share[g]:null,mr=mo[g]?mo[g][i]:null;
   var ch=Math.abs(d)<0.05?"No change vs "+mname(c.months[p],{month:"short"}):'<span style="color:var(--'+(d>0?"down":"up")+')">'+(d>0?"▲ ":"▼ ")+Math.abs(d).toFixed(2)+'</span> pts vs '+mname(c.months[p],{month:"short"});
   return '<div class="tile" style="--c:'+cvar(g)+'"><div class="nm"><i></i>'+GN[g]+'</div><b>'+sg(v)+' <small>pts</small></b>'+
   '<div class="ln">Prices '+(r>=0?"up ":"down ")+Math.abs(r).toFixed(1)+'% <span>on a year ago</span></div>'+
+  (mr!=null?'<div class="ln">'+(mr>0?"Up ":mr<0?"Down ":"Flat ")+(mr?Math.abs(mr).toFixed(1)+"% ":"")+'<span>on the month</span></div>':'')+
   (sh?'<div class="ln">'+sh.toFixed(0)+'% <span>of spending</span></div>':'')+
   '<div class="ln">'+ch+'</div><div class="eg">'+GE[g]+'</div></div>'}).join("");
 }
 
-function ticks(lo,hi,n){var st=[.5,1,2,5,10],r=(hi-lo)/n,s=st.find(function(x){return x>=r})||10,o=[];for(var v=Math.ceil(lo/s-1e-9)*s;v<=hi+1e-9;v+=s)o.push(+v.toFixed(4));return o}
+/* VIEW: "pts" = contribution bars, "yoy" = each group's yearly price change, "mom" = monthly price change.
+   OFF: groups the reader has clicked out of the chart. */
+var VIEW="pts",OFF={};
+var VN={pts:"Contribution",yoy:"Yearly rate",mom:"Monthly rate"};
+function on(g){return!OFF[g]}
+function series(c,g,k){return VIEW==="pts"?c.contrib[g][k]:VIEW==="yoy"?c.rate[g][k]:(c.mom&&c.mom[g]?c.mom[g][k]:null)}
+function head(c,k){return VIEW==="mom"?(c.mom?c.mom.headline[k]:null):c.headline[k]}
+function without(c,k){var s=0;G.forEach(function(g){if(on(g))s+=c.contrib[g][k]});return s}
+function anyOff(){return G.some(function(g){return OFF[g]})}
+function offNames(){var o=G.filter(function(g){return OFF[g]}).map(function(g){return GN[g].toLowerCase()});return o.length>1?o.slice(0,-1).join(", ")+" and "+o[o.length-1]:o[0]}
+
+function ticks(lo,hi,n){var st=[.1,.2,.25,.5,1,2,5,10,20,25,50],r=(hi-lo)/n,s=st.find(function(x){return x>=r})||50,o=[];for(var v=Math.ceil(lo/s-1e-9)*s;v<=hi+1e-9;v+=s)o.push(+v.toFixed(4));return o}
 function chart(){
- var c=D.countries[C],n=c.months.length,m0=c.months[n-1];
- // build a continuous month axis so missing months show as gaps
+ var c=D.countries[C],n=c.months.length,m0=c.months[n-1],pts=VIEW==="pts",ex=pts&&anyOff();
  var all=[],mm=c.months[0];while(mm<=m0){all.push(mm);var y=+mm.slice(0,4),mo=+mm.slice(5);mo++;if(mo>12){mo=1;y++}mm=y+"-"+(mo<10?"0":"")+mo}
  all=all.slice(-Math.min(RNG,all.length));
  var at={};c.months.forEach(function(m,k){at[m]=k});
- var W=Math.max(320,$("ch").clientWidth||1000),mob=W<600,H=mob?260:340,L=mob?30:36,R=8,T=10,B=24;
- var lo=0,hi=2.5;all.forEach(function(m){var k=at[m];if(k==null)return;var p=0,q=0;G.forEach(function(g){var v=c.contrib[g][k];if(v>0)p+=v;else q+=v});hi=Math.max(hi,p,c.headline[k]||0);lo=Math.min(lo,q,c.headline[k]||0)});
+ var W=Math.max(320,$("ch").clientWidth||1000),mob=W<600,H=mob?260:340,L=mob?32:38,R=8,T=10,B=24;
+ var lo=0,hi=VIEW==="mom"?0.5:2.5;
+ all.forEach(function(m){var k=at[m];if(k==null)return;var h=head(c,k);
+  if(pts){var p=0,q=0;G.forEach(function(g){if(!on(g))return;var v=c.contrib[g][k];if(v>0)p+=v;else q+=v});hi=Math.max(hi,p);lo=Math.min(lo,q)}
+  else G.forEach(function(g){var v=series(c,g,k);if(on(g)&&v!=null){hi=Math.max(hi,v);lo=Math.min(lo,v)}});
+  if(h!=null){hi=Math.max(hi,h);lo=Math.min(lo,h)}});
  var tk=ticks(lo,hi,5);lo=Math.min(lo,tk[0]);hi=Math.max(hi,tk[tk.length-1]);
- var sy=function(v){return T+(hi-v)/(hi-lo)*(H-T-B)},bw=(W-L-R)/all.length,sx=function(j){return L+j*bw};
+ var sy=function(v){return T+(hi-v)/(hi-lo)*(H-T-B)},bw=(W-L-R)/all.length,sx=function(j){return L+j*bw},cx=function(j){return sx(j)+bw/2};
  var s='';
  tk.forEach(function(v){s+='<line class="gl" x1="'+L+'" x2="'+(W-R)+'" y1="'+sy(v)+'" y2="'+sy(v)+'"/><text x="'+(L-6)+'" y="'+(sy(v)+4)+'" text-anchor="end">'+v+'%</text>'});
- var gap=bw>6?Math.min(2,bw*.2):0;
- all.forEach(function(m,j){var k=at[m];if(k==null)return;var yp=0,yn=0;
-  G.forEach(function(g){var v=c.contrib[g][k],a,b;if(v>=0){a=yp;b=yp+v;yp=b}else{b=yn;a=yn+v;yn=a}
-   s+='<rect x="'+(sx(j)+gap/2).toFixed(1)+'" width="'+Math.max(bw-gap,.5).toFixed(1)+'" y="'+sy(b).toFixed(1)+'" height="'+Math.max(sy(a)-sy(b),0).toFixed(1)+'" fill="'+cvar(g)+'"/>'});
- });
+ var line=function(f,stroke,w,dash){var d='',pen=false;all.forEach(function(m,j){var k=at[m],v=k==null?null:f(k);if(v==null){pen=false;return}d+=(pen?"L":"M")+cx(j).toFixed(1)+" "+sy(v).toFixed(1);pen=true});
+  return d?'<path d="'+d+'" fill="none" stroke="'+stroke+'" stroke-width="'+w+'" stroke-linejoin="round"'+(dash?' stroke-dasharray="'+dash+'"':'')+'/>':''};
+ if(pts){
+  var gap=bw>6?Math.min(2,bw*.2):0;
+  all.forEach(function(m,j){var k=at[m];if(k==null)return;var yp=0,yn=0;
+   G.forEach(function(g){if(!on(g))return;var v=c.contrib[g][k],a,b;if(v>=0){a=yp;b=yp+v;yp=b}else{b=yn;a=yn+v;yn=a}
+    s+='<rect x="'+(sx(j)+gap/2).toFixed(1)+'" width="'+Math.max(bw-gap,.5).toFixed(1)+'" y="'+sy(b).toFixed(1)+'" height="'+Math.max(sy(a)-sy(b),0).toFixed(1)+'" fill="'+cvar(g)+'"/>'});
+  });
+ }
  s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+sy(0)+'" y2="'+sy(0)+'" stroke="var(--muted)"/>';
- s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+sy(2)+'" y2="'+sy(2)+'" stroke="var(--text2)" stroke-width="1.2" stroke-dasharray="4 4"/>';
- var path='',pen=false;all.forEach(function(m,j){var k=at[m];if(k==null||c.headline[k]==null){pen=false;return}path+=(pen?"L":"M")+(sx(j)+bw/2).toFixed(1)+" "+sy(c.headline[k]).toFixed(1);pen=true});
- s+='<path d="'+path+'" fill="none" stroke="var(--bg)" stroke-width="4.5" stroke-linejoin="round"/><path d="'+path+'" fill="none" stroke="var(--text)" stroke-width="2" stroke-linejoin="round"/>';
- // x labels: Januarys
+ if(VIEW!=="mom")s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+sy(2)+'" y2="'+sy(2)+'" stroke="var(--text2)" stroke-width="1.2" stroke-dasharray="4 4"/>';
+ if(!pts)G.forEach(function(g){if(on(g))s+=line(function(k){return series(c,g,k)},cvar(g),mob?1.6:2)});
+ if(ex){
+  s+=line(function(k){return c.headline[k]},"var(--muted)",1.5);
+  s+=line(function(k){return without(c,k)},"var(--bg)",4.5)+line(function(k){return without(c,k)},"var(--text)",2.2);
+ }else s+=line(function(k){return head(c,k)},"var(--bg)",4.5)+line(function(k){return head(c,k)},"var(--text)",2.2);
  var every=all.length>40?(mob?2:1):1;
  all.forEach(function(m,j){if(m.slice(5)==="01"&&(+m.slice(0,4))%every===0)s+='<text x="'+(sx(j)+2)+'" y="'+(H-6)+'">'+m.slice(0,4)+'</text><line x1="'+sx(j)+'" x2="'+sx(j)+'" y1="'+(H-B)+'" y2="'+(H-B+4)+'" stroke="var(--muted)"/>';
   else if(all.length<=24&&m.slice(5)==="07")s+='<text x="'+(sx(j)+2)+'" y="'+(H-6)+'">Jul</text>'});
  s+='<rect id="hv" x="0" y="'+T+'" width="0" height="'+(H-T-B)+'" fill="rgba(var(--accrgb),.08)"/>';
- $("ch").innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Contributions over time">'+s+'</svg><div class="tip" id="tip" hidden></div>';
+ $("ch").innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Inflation by group over time">'+s+'</svg><div class="tip" id="tip" hidden></div>';
+ var unit=pts?" pts":"%",dec=pts?2:1;
  var sv=$("ch").querySelector("svg");
- sv.onmousemove=sv.ontouchstart=function(e){var r=sv.getBoundingClientRect(),cx=(e.touches?e.touches[0].clientX:e.clientX)-r.left,x=cx*W/r.width,j=Math.floor((x-L)/bw);
+ sv.onmousemove=sv.ontouchstart=function(e){var r=sv.getBoundingClientRect(),px=(e.touches?e.touches[0].clientX:e.clientX)-r.left,x=px*W/r.width,j=Math.floor((x-L)/bw);
   if(j<0||j>=all.length)return;var k=at[all[j]],tp=$("tip"),hv=$("hv");hv.setAttribute("x",sx(j));hv.setAttribute("width",bw);
-  if(k==null){tp.innerHTML="<b>"+mname(all[j])+"</b><br>No data this month";}
-  else tp.innerHTML="<b>"+mname(all[j])+"</b><table><tr><td>Inflation</td><td><b>"+c.headline[k].toFixed(1)+"%</b></td></tr>"+G.map(function(g){return'<tr><td><i style="background:'+cvar(g)+'"></i>'+GN[g]+"</td><td>"+sg(c.contrib[g][k])+" pts</td></tr>"}).join("")+(c.core[k]!=null?"<tr><td>Core</td><td>"+c.core[k].toFixed(1)+"%</td></tr>":"")+"</table>";
-  tp.hidden=false;var tw=tp.offsetWidth,lx=cx+14;if(lx+tw>r.width)lx=cx-tw-14;tp.style.left=Math.max(0,lx)+"px";tp.style.top="6px"};
+  if(k==null)tp.innerHTML="<b>"+mname(all[j])+"</b><br>No data this month";
+  else{var h=head(c,k),rows=(h==null?"":"<tr><td>Inflation"+(VIEW==="mom"?" on the month":"")+"</td><td><b>"+(VIEW==="mom"?sg(h,1)+"%":h.toFixed(1)+"%")+"</b></td></tr>");
+   if(ex)rows+="<tr><td>Without "+offNames()+"</td><td><b>"+without(c,k).toFixed(1)+"%</b></td></tr>";
+   rows+=G.map(function(g){var v=series(c,g,k);return'<tr'+(on(g)?'':' style="opacity:.45"')+'><td><i style="background:'+cvar(g)+'"></i>'+GN[g]+"</td><td>"+(v==null?"–":sg(v,dec)+unit)+"</td></tr>"}).join("");
+   var cr=VIEW==="mom"?(c.mom?c.mom.core[k]:null):c.core[k];if(cr!=null)rows+="<tr><td>Core</td><td>"+(VIEW==="mom"?sg(cr,1):cr.toFixed(1))+"%</td></tr>";
+   tp.innerHTML="<b>"+mname(all[j])+"</b><table>"+rows+"</table>"}
+  tp.hidden=false;var tw=tp.offsetWidth,lx=px+14;if(lx+tw>r.width)lx=px-tw-14;tp.style.left=Math.max(0,lx)+"px";tp.style.top="6px"};
  sv.onmouseleave=function(){$("tip").hidden=true;$("hv").setAttribute("width",0)};
- $("key").innerHTML=G.map(function(g){return'<span><i style="background:'+cvar(g)+'"></i>'+GN[g]+'</span>'}).join("")+'<span><i class="ln"></i>Inflation</span><span><i class="tg"></i>2% target</span>';
+ $("key").innerHTML=G.map(function(g){return'<button type="button" class="kb'+(on(g)?'':' off')+'" data-g="'+g+'" aria-pressed="'+on(g)+'"><i style="background:'+cvar(g)+'"></i>'+GN[g]+'</button>'}).join("")+
+  (ex?'<span><i class="ln"></i>Inflation without '+offNames()+'</span><span><i class="dl"></i>Actual inflation</span>':'<span><i class="ln"></i>Inflation'+(VIEW==="mom"?" (all items)":"")+'</span>')+(VIEW!=="mom"?'<span><i class="tg"></i>2% target</span>':'');
+ // explanation under the chart
+ var li=last(c),t="";
+ if(VIEW==="pts")t="Each bar is one month's yearly inflation, split into the four groups. Bars below zero are groups whose prices fell over the year.";
+ else if(VIEW==="yoy")t="Each line is how much that group's prices rose over the past year. The thick line is the headline rate. A group with a big rate but a small share of spending (like energy) can still add less to the total than a slow-rising big group (like services).";
+ else t="How much prices changed from the month before. "+(c.mom_sa?"These US figures are seasonally adjusted, as the BLS headlines them, so normal seasonal swings are taken out.":"These are not seasonally adjusted, as the "+(C==="uk"?"ONS":"Eurostat")+" headlines them, so some months jump for seasonal reasons, such as January sales and summer holiday prices.");
+ if(ex)t+=" <b>"+cap(offNames())+" taken out:</b> the line shows what yearly inflation would have been if "+offNames()+" prices hadn't changed. In "+mname(c.months[li])+" that's "+without(c,li).toFixed(1)+"%, against the actual "+c.headline[li].toFixed(1)+"%.";
+ else if(VIEW==="pts")t+=" <b>Tap a group in the key</b> to take it out and see what inflation would be without it.";
+ else t+=" Tap a group in the key to hide its line.";
+ $("chx").innerHTML=t;
 }
+function cap(s){return s.charAt(0).toUpperCase()+s.slice(1)}
 
 function cmp(){
- var h='<thead><tr><th></th><th>Inflation</th>'+G.map(function(g){return'<th><i style="background:'+cvar(g)+'"></i>'+GN[g]+'</th>'}).join("")+'<th class="hide-m">Core</th></tr></thead><tbody>';
- ["us","uk","ea"].forEach(function(k){var c=D.countries[k];if(!c)return;var i=last(c);
-  h+='<tr data-k="'+k+'"'+(k===C?' class="on"':'')+'><td>'+META[k].label+' <small>'+mname(c.months[i],{month:"short",year:"2-digit"})+'</small></td><td><b>'+c.headline[i].toFixed(1)+'%</b></td>'+
-   G.map(function(g){return'<td>'+sg(c.contrib[g][i],1)+'<small>'+(c.rate[g][i]>=0?"+":"−")+Math.abs(c.rate[g][i]).toFixed(1)+'%</small></td>'}).join("")+'<td class="hide-m">'+f1(c.core[i])+'</td></tr>'});
+ var unit=VIEW==="pts"?"":"%",hd=VIEW==="mom"?"On the month":"Inflation";
+ var h='<thead><tr><th></th><th>'+hd+'</th>'+G.map(function(g){return'<th><i style="background:'+cvar(g)+'"></i>'+GN[g]+'</th>'}).join("")+'<th class="hide-m">Core</th></tr></thead><tbody>';
+ ["us","uk","ea"].forEach(function(k){var c=D.countries[k];if(!c)return;var i=last(c),mo=c.mom||{};
+  var hv=VIEW==="mom"?(mo.headline?mo.headline[i]:null):c.headline[i],cv=VIEW==="mom"?(mo.core?mo.core[i]:null):c.core[i];
+  var fmt=function(v,d){return v==null?"–":(VIEW==="mom"?sg(v,d):v.toFixed(d))+"%"};
+  h+='<tr data-k="'+k+'"'+(k===C?' class="on"':'')+'><td>'+META[k].label+' <small>'+mname(c.months[i],{month:"short",year:"2-digit"})+'</small></td><td><b>'+fmt(hv,1)+'</b></td>'+
+   G.map(function(g){var v=VIEW==="pts"?c.contrib[g][i]:VIEW==="yoy"?c.rate[g][i]:(mo[g]?mo[g][i]:null);return'<td>'+(v==null?"–":sg(v,VIEW==="pts"?2:1)+unit)+'</td>'}).join("")+'<td class="hide-m">'+fmt(cv,1)+'</td></tr>'});
  $("cmp").innerHTML=h+'</tbody>';
+ $("cmpx").textContent=VIEW==="pts"?"Points each group added to the latest yearly inflation rate.":VIEW==="yoy"?"How much each group's prices rose over the past year.":"How much each group's prices changed on the month. US figures are seasonally adjusted; UK and euro area are not, as each country headlines them.";
  [].forEach.call($("cmp").querySelectorAll("tbody tr"),function(tr){tr.onclick=function(){setC(tr.dataset.k);window.scrollTo({top:0,behavior:"smooth"})}});
 }
+function setView(v){VIEW=v;["vw","vw2"].forEach(function(id){[].forEach.call($(id).children,function(x){x.classList.toggle("on",x.dataset.k===v)})});chart();cmp()}
 
 function setC(k){C=k;[].forEach.call($("cty").children,function(b){b.classList.toggle("on",b.dataset.k===k)});try{history.replaceState(null,"","#"+k)}catch(e){}draw()}
 $("theme").onclick=function(){var l=document.documentElement.classList.toggle("light");try{localStorage.setItem("ict-theme",l?"light":"dark")}catch(e){}};
 $("cty").innerHTML=["us","uk","ea"].map(function(k){return'<button data-k="'+k+'">'+META[k].label+'</button>'}).join("");
 $("cty").onclick=function(e){var b=e.target.closest("button");if(b)setC(b.dataset.k)};
 $("rng").onclick=function(e){var b=e.target.closest("button");if(!b)return;RNG=+b.dataset.k;[].forEach.call($("rng").children,function(x){x.classList.toggle("on",x===b)});chart()};
+["vw","vw2"].forEach(function(id){$(id).onclick=function(e){var b=e.target.closest("button");if(b)setView(b.dataset.k)}});
+$("key").onclick=function(e){var b=e.target.closest(".kb");if(!b)return;var g=b.dataset.g;if(OFF[g])delete OFF[g];else{OFF[g]=1;if(!G.some(on))delete OFF[g]}chart()};
 var rt;addEventListener("resize",function(){clearTimeout(rt);rt=setTimeout(function(){var c=D.countries[C];split(c,last(c));chart()},120)});
 fetch("data.json?v="+Date.now()).then(function(r){return r.json()}).then(function(d){D=d;var h=location.hash.slice(1);setC(D.countries[h]?h:"us")})
  .catch(function(){$("hl").textContent="Could not load the data. Try refreshing the page."});
