@@ -285,6 +285,7 @@ function cmp(){
 }
 
 function setC(k){C=k;[].forEach.call($("cty").children,function(b){b.classList.toggle("on",b.dataset.k===k)});try{history.replaceState(null,"","#"+k)}catch(e){}draw()}
+$("theme").onclick=function(){var l=document.documentElement.classList.toggle("light");try{localStorage.setItem("ict-theme",l?"light":"dark")}catch(e){}};
 $("cty").innerHTML=["us","uk","ea"].map(function(k){return'<button data-k="'+k+'">'+META[k].label+'</button>'}).join("");
 $("cty").onclick=function(e){var b=e.target.closest("button");if(b)setC(b.dataset.k)};
 $("rng").onclick=function(e){var b=e.target.closest("button");if(!b)return;RNG=+b.dataset.k;[].forEach.call($("rng").children,function(x){x.classList.toggle("on",x===b)});chart()};
