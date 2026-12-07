@@ -123,10 +123,24 @@ def yoy(series, m):
     return 100 * (series[m] / series[p] - 1) if m in series and p in series else None
 
 
+def mom(series, m):
+    p = ym_add(m, -1)
+    return 100 * (series[m] / series[p] - 1) if m in series and p in series else None
+
+
+def add_mom(o, rates):
+    """rates: {"headline": {month: %}, "core": {...}, group: {...}} -> o["mom"], one value per month, 1dp."""
+    o["mom"] = {k: [None if v.get(m) is None else round(v[m], 1) for m in o["months"]] for k, v in rates.items()}
+    return o
+
+
 # ---------------------------------------------------------------- US (BLS)
 def us():
     ids = {"all": "CUUR0000SA0", "food": "CUUR0000SAF1", "energy": "CUUR0000SA0E", "goods": "CUUR0000SACL1E",
-           "services": "CUUR0000SASLE", "core": "CUUR0000SA0L1E", "shelter": "CUUR0000SAH1"}
+           "services": "CUUR0000SASLE", "core": "CUUR0000SA0L1E", "shelter": "CUUR0000SAH1",
+           # seasonally adjusted versions, for monthly rates (the monthly figures the BLS headlines and markets trade on)
+           "sa_all": "CUSR0000SA0", "sa_food": "CUSR0000SAF1", "sa_energy": "CUSR0000SA0E", "sa_goods": "CUSR0000SACL1E",
+           "sa_services": "CUSR0000SASLE", "sa_core": "CUSR0000SA0L1E"}
     y1 = dt.date.today().year
     body = json.dumps({"seriesid": list(ids.values()), "startyear": str(y1 - 9), "endyear": str(y1)}).encode()
     j = json.loads(get("https://api.bls.gov/publicAPI/v2/timeseries/data/", data=body, headers={"Content-Type": "application/json"}))
@@ -142,11 +156,15 @@ def us():
     common = set(idx["all"])
     for g in GROUPS:
         common &= set(idx[g])
+    sa = {k[3:]: idx.pop(k) for k in list(idx) if k.startswith("sa_")}
     for k in idx:
         idx[k] = {m: v for m, v in idx[k].items() if m in common}
     con, W = contributions(idx, "12", None)
     out = pack(con, {m: round(yoy(idx["all"], m), 1) for m in con}, {m: round(yoy(idx["core"], m), 1) for m in con if yoy(idx["core"], m) is not None},
                {g: {m: yoy(idx[g], m) for m in con} for g in GROUPS})
+    add_mom(out, {"headline": {m: mom(sa["all"], m) for m in con}, "core": {m: mom(sa["core"], m) for m in con},
+                  **{g: {m: mom(sa[g], m) for m in con} for g in GROUPS}})
+    out["mom_sa"] = True
     out["extra"] = {"shelter_yoy": {m: round(yoy(idx["shelter"], m), 2) for m in con if yoy(idx["shelter"], m) is not None}}
     out["weights_by_year"] = {L: {g: round(100 * w, 1) for g, w in v.items()} for L, v in W.items()}
     return out
@@ -196,8 +214,19 @@ def uk():
         # food rate: share-weighted (approximation used only for the label)
         f1, f2 = yoy(idx["food1"], m), yoy(idx["food2"], m)
         rates["food"][m] = (sh["food1"] * f1 + sh["food2"] * f2) / (sh["food1"] + sh["food2"])
+    mm = {"headline": {}, "core": {}, **{g: {} for g in GROUPS}}
+    for m, v in con5.items():
+        sh = v["_share"]
+        mm["headline"][m] = mom(data["all"], m)
+        mm["core"][m] = mom(data["core"], m)
+        for g in ["energy", "goods", "services"]:
+            mm[g][m] = mom(idx[g], m)
+        f1, f2 = mom(idx["food1"], m), mom(idx["food2"], m)
+        mm["food"][m] = None if f1 is None or f2 is None else (sh["food1"] * f1 + sh["food2"] * f2) / (sh["food1"] + sh["food2"])
     out = pack(con, {m: data["rate"].get(m) for m in con}, {m: (round(yoy(data["core"], m), 1) if yoy(data["core"], m) is not None else None) for m in con}, rates)
     out["weights_by_year"] = {L: {g: round(100 * w, 1) for g, w in v.items()} for L, v in W.items()}
+    add_mom(out, mm)
+    out["mom_sa"] = False
     # cross-check against the ONS official food & alcohol contribution (WUMA + WUMB)
     chk = {}
     for r in rows:
@@ -259,6 +288,14 @@ def ea():
         for g in GROUPS:
             rates[g][m] = gr.get((m2[g], m))
     o = pack(con, head, cr, rates)
+    try:
+        mr, _ = es("prc_hicp_minr", "geo=EA&unit=RCH_M&sinceTimePeriod=%s" % START + "".join("&coicop18=" + x for x in [tot] + ([core] if core else []) + list(m2.values())))
+        add_mom(o, {"headline": {m: mr.get((tot, m)) for m in con}, "core": {m: mr.get((core, m)) for m in con},
+                    **{g: {m: mr.get((m2[g], m)) for m in con} for g in GROUPS}})
+        o["mom_sa"] = False
+        print("EA mom last", {k: v[-1] for k, v in o["mom"].items()})
+    except Exception as e:
+        print("EA monthly rates failed", e)
     # Shares of spending: Eurostat item weights (parts per 1,000), latest year published.
     try:
         w, _ = es("prc_hicp_iw", "geo=EA&lastTimePeriod=1" + "".join("&coicop18=" + x for x in m2.values()))
@@ -299,6 +336,7 @@ def main():
         try:
             d = f()
             gap = abs(d["sum"][-1] - (d["headline"][-1] or 0))
+            print(k, "MOM", {x: v[-3:] for x, v in (d.get("mom") or {}).items()})
             print(k, d["months"][-1], "headline", d["headline"][-1], "sum", d["sum"][-1],
                   {g: d["contrib"][g][-1] for g in GROUPS}, "share", d["share"])
             if gap > 0.3:
