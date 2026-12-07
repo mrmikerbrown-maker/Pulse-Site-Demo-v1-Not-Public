@@ -226,3 +226,7 @@ tv1001660133101,2026-12-07T08:00:00Z,CH,Unemployment Rate s.a,Nov,3.1,3.1,3.1,%,
 tv1001691949201,2026-12-07T09:30:00Z,EU,Sentix Investor Confidence,Dec,0.7,1.9,2.4,,,medium
 tv1001672563501,2026-12-07T23:30:00Z,JP,Household Spending MoM,Oct,1.9,0.5,-2.8,%,,medium
 tv1001672563502,2026-12-07T23:30:00Z,JP,Household Spending YoY,Oct,-1.5,-2.1,-6.8,%,,medium
+tv1001681096603,2026-12-07T23:50:00Z,JP,Current Account,Oct,1903.4,2769.1,2372.3,¥,B,medium
+tv1001666348501,2026-12-07T23:50:00Z,JP,GDP Capital Expenditure QoQ Revised,Q3,1.8,1.7,-0.4,%,,medium
+tv1001666348502,2026-12-07T23:50:00Z,JP,GDP Growth Annualized Final,Q3,-0.8,0,1.7,%,,medium
+tv1001666348504,2026-12-07T23:50:00Z,JP,GDP Growth Rate QoQ Final,Q3,-0.2,0,0.4,%,,medium
