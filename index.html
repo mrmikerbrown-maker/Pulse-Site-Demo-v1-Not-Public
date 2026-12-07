@@ -192,10 +192,11 @@ h1{font-size:clamp(24px,4.4vw,34px);line-height:1.15;margin:0 0 8px;color:var(--
    <a class="c" href="clock/"><h3>Market Clock</h3><p>When markets open, close and move most</p><div class="lv" id="c-clock"></div></a>
   </div></section>
 
- <section class="sec"><div class="sech" role="button" tabindex="0" aria-expanded="true"><h2>Macro</h2><span class="tg">3 tools<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></span><p>What the data says, and what is coming next</p></div>
+ <section class="sec"><div class="sech" role="button" tabindex="0" aria-expanded="true"><h2>Macro</h2><span class="tg">4 tools<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></span><p>What the data says, and what is coming next</p></div>
   <div class="g3">
    <a class="c" href="calendar/"><h3>Economic Calendar</h3><p>This week's key releases, with forecasts, in London time</p><div class="lv" id="c-cal"><span class="wait">Loading…</span></div></a>
    <a class="c" href="release-playback/"><h3>Release Playback</h3><p>How the big US releases landed, and how markets moved</p><div class="lv" id="c-surp"><span class="wait">Loading…</span></div></a>
+   <a class="c" href="inflation-drivers/"><h3>What's Driving Inflation?</h3><p>How much food, energy, goods and services add to inflation</p><div class="lv" id="c-infl"><span class="wait">Loading…</span></div></a>
    <a class="c" href="economy-thermometer/"><h3>Economy Thermometer</h3><p>Is each G10 economy running hot or cold?</p><div class="lv" id="c-therm"><span class="wait">Loading…</span></div></a>
   </div></section>
 
@@ -495,6 +496,15 @@ fetch("release-playback/data.json?"+Date.now()).then(function(r){if(!r.ok)throw 
  var y=x.m&&x.m.y10&&x.m.y10[0],yt=y==null?"":" · 10y "+(y>0?"+":y<0?"−":"")+Math.abs(y).toFixed(1)+"bp on the day";
  $("c-surp").innerHTML="<b>"+esc(R.title.replace(/ \(.*\)/,""))+"</b> "+tag+"<br>"+esc(u(x.a)+" vs "+u(x.f)+" expected · "+new Date(x.d+"T12:00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"short",timeZone:"UTC"})+yt);
 }).catch(function(){fail("c-surp")});
+
+/* ---------- What's Driving Inflation? card: latest rate for each economy and the US's biggest driver ---------- */
+json("inflation-drivers/data.json").then(function(d){
+ var C=d.countries||{},N={us:"US",uk:"UK",ea:"EZ"},GN={food:"food",energy:"energy",goods:"goods",services:"services"},row=[];
+ ["us","uk","ea"].forEach(function(k){var c=C[k];if(c&&c.headline&&c.headline.length)row.push("<b>"+N[k]+"</b> "+c.headline[c.headline.length-1].toFixed(1)+"%")});
+ if(!row.length)throw 0;
+ var u=C.us||C.uk,i=u.months.length-1,top=Object.keys(GN).sort(function(a,b){return u.contrib[b][i]-u.contrib[a][i]})[0];
+ $("c-infl").innerHTML=row.join(" · ")+"<br>"+(C.us?"US":"UK")+": "+GN[top]+' added <span class="ch hi">'+u.contrib[top][i].toFixed(1)+" pts</span>";
+}).catch(function(){fail("c-infl")});
 
 /* ---------- Central Banks Overview card: next meeting ---------- */
 json("central-banks/data.json").then(function(d){

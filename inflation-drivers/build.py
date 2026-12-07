@@ -258,7 +258,18 @@ def ea():
         cr[m] = m_all.get((core, m)) if core else None
         for g in GROUPS:
             rates[g][m] = gr.get((m2[g], m))
-    return pack(con, head, cr, rates)
+    o = pack(con, head, cr, rates)
+    # Shares of spending: Eurostat item weights (parts per 1,000), latest year published.
+    try:
+        w, _ = es("prc_hicp_iw", "geo=EA&lastTimePeriod=1" + "".join("&coicop18=" + x for x in m2.values()))
+        print("EA weights", w)
+        sh = {g: w[(m2[g], t)] for (code, t) in w for g in GROUPS if code == m2[g]}
+        tot = sum(sh.values())
+        if len(sh) == 4 and 900 < tot < 1100:
+            o["share"] = {g: round(100 * sh[g] / tot, 1) for g in GROUPS}
+    except Exception as e:
+        print("EA weights failed", e)
+    return o
 
 
 def ymadd_s(m, n):
@@ -282,23 +293,26 @@ def main():
         prev = json.load(open("data.json"))
     except Exception:
         pass
-    out = {"generated": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "countries": {}}
+    out = {"generated": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "countries": {}, "problems": []}
+    names = {"us": "US", "uk": "UK", "ea": "Euro area"}
     for k, f in [("us", us), ("uk", uk), ("ea", ea)]:
         try:
-            out["countries"][k] = f()
-            d = out["countries"][k]
-            print(k, d["months"][-1], "headline", d["headline"][-1], "sum", d["sum"][-1], {g: d["contrib"][g][-1] for g in GROUPS}, "share", d["share"])
-            print(k, "WEIGHTS", d.get("weights_by_year"))
-            print(k, "SUM-vs-HEADLINE", [(m, h, sm) for m, h, sm in zip(d["months"], d["headline"], d["sum"])][-15:])
-            if "check_food_official" in d:
-                print(k, "FOOD computed vs official", [(m, round(c, 2), d["check_food_official"].get(m)) for m, c in zip(d["months"][-24:], d["contrib"]["food"][-24:])])
+            d = f()
+            gap = abs(d["sum"][-1] - (d["headline"][-1] or 0))
+            print(k, d["months"][-1], "headline", d["headline"][-1], "sum", d["sum"][-1],
+                  {g: d["contrib"][g][-1] for g in GROUPS}, "share", d["share"])
+            if gap > 0.3:
+                raise RuntimeError("the four groups add up to %.2f but the official rate is %s" % (d["sum"][-1], d["headline"][-1]))
+            for x in ("check_food_official", "weights_by_year"):
+                d.pop(x, None)
+            out["countries"][k] = d
         except Exception as e:
             import traceback; traceback.print_exc()
+            out["problems"].append("%s figures could not be updated (%s)" % (names[k], str(e)[:120]))
             if k in prev.get("countries", {}):
                 out["countries"][k] = prev["countries"][k]
                 out["countries"][k]["stale"] = True
     json.dump(out, open("data.json", "w"), separators=(",", ":"))
-
 
 if __name__ == "__main__":
     main()
