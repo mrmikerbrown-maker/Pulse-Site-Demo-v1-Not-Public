@@ -6,9 +6,6 @@ on:
   schedule:
     - cron: "20 7,10,14 * * 1-5"   # 07:20, 10:20, 14:20 UTC (GitHub often starts these late, which is fine)
   workflow_dispatch:                # lets you run it by hand from the Actions tab
-  push:
-    branches: [claude/project-thread-cg6qwm]
-    paths: [inflation-drivers/build.py, .github/workflows/inflation-drivers.yml]
 permissions:
   contents: write
   pages: write
@@ -28,9 +25,6 @@ jobs:
         with:
           python-version: "3.12"
       - run: python build.py
-      - if: github.event_name != 'push'
-        env:
+      - env:
           GH_TOKEN: ${{ github.token }}
         run: bash ../.github/save.sh "Update inflation drivers" data.json
-      - if: github.event_name == 'push'
-        run: echo "DATAJSON $(gzip -c data.json | base64 -w0)"
