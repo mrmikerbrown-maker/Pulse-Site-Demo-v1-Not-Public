@@ -154,12 +154,12 @@ td{color:var(--text)}
 
 <div class="srcbox" id="stamp"></div>
 <p class="n" id="note"></p>
-<div class="foot">Data: benchmark government bond yields from TradingView; spread history from the US Treasury, the Bundesbank and the Bank of England. Updated each weekday.</div>
+<div class="foot">Data: benchmark government bond yields from TradingView; spread history from the US Treasury (via FRED), the Bundesbank and the Bank of England. Updated each weekday.</div>
 </div>
 <script>
 var $=function(i){return document.getElementById(i)},D,C="us",CMP="both",SP=[2,10],RNG=261;
 var META={
- us:{label:"US",flag:"US Treasuries",hist:"US Treasury daily par yield curve (same day)"},
+ us:{label:"US",flag:"US Treasuries",hist:"US Treasury yields, via FRED (next working day)"},
  de:{label:"Germany",flag:"German Bunds",hist:"Bundesbank yield curve for Federal securities (same day, around 12:30 London)"},
  uk:{label:"UK",flag:"UK Gilts",hist:"Bank of England fitted gilt curve (published the next working day)"}};
 function lbl(m){return m<1?Math.round(m*12)+"m":m+"y"}

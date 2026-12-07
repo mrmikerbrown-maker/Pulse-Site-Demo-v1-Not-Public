@@ -3,7 +3,7 @@
 Today's curves (and their change on the day, over 1 week and over 1 month) come from TradingView's public
 screener: benchmark government bond yields for the US, Germany and the UK. The request carries no login, cookie
 or key. The screener gives no history, so the spreads-over-time chart uses the official curves instead:
-  US  - US Treasury daily par yield curve (same day)
+  US  - US Treasury yields via FRED (next morning; Treasury's own CSV stopped working on 1 Dec 2026)
   DE  - Bundesbank yield curve for Federal securities, Svensson method (same day, ~12:30 London)
   UK  - Bank of England fitted nominal gilt curve, spot (published the next working day)
 Each run also adds the day's TradingView closes to tv-history.csv, so a TradingView history builds up.
@@ -71,19 +71,26 @@ def tradingview():
     return out
 
 
-def us_history():
-    UCOL = {"2 Yr": 2, "5 Yr": 5, "10 Yr": 10, "30 Yr": 30}
-    hist = {}
-    for y in range(int(START[:4]), dt.date.today().year + 1):
-        url = (f"https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/{y}/all"
-               f"?type=daily_treasury_yield_curve&field_tdr_date_value={y}&page&_format=csv")
-        for row in csv.DictReader(io.StringIO(fetch(url).content.decode("utf-8-sig"))):
-            try:
-                d = dt.datetime.strptime(row["Date"], "%m/%d/%Y").date().isoformat()
-                hist[d] = {m: float(row[c]) for c, m in UCOL.items()}
-            except (KeyError, ValueError):
-                pass
-    return hist
+def us_history(old):
+    """US Treasury constant-maturity yields (2/5/10/30y) from FRED, which republishes Treasury's daily curve
+    the next morning. Treasury's own CSV download stopped working on 1 Dec 2026 (every year returns 404 and
+    the TextView page no longer carries the table), so FRED is now the source. The saved history is kept and
+    only the last few weeks are downloaded each run."""
+    key = os.environ.get("FRED_API_KEY")
+    if not key:
+        raise RuntimeError("no FRED_API_KEY")
+    since = (dt.date.fromisoformat(max(old)) - dt.timedelta(days=21)).isoformat() if old else START
+    got = {}
+    for m in HM:
+        r = fetch(f"https://api.stlouisfed.org/fred/series/observations?series_id=DGS{m}&api_key={key}"
+                  f"&file_type=json&observation_start={since}")
+        for o in r.json().get("observations", []):
+            if o.get("value") not in (None, "", "."):
+                got.setdefault(o["date"], {})[m] = float(o["value"])
+    got = {d: v for d, v in got.items() if len(v) == len(HM)}
+    if not got:
+        raise RuntimeError("FRED returned no US yields since " + since)
+    return {**old, **got}
 
 
 def de_history():
@@ -159,12 +166,12 @@ def main():
         print("TradingView failed:", e); out["problems"].append("curve")
         tv = {c: old.get(c, {}).get("curve") for c in NAMES}
         out["curve_asof"] = old.get("curve_asof")
-    jobs = {"us": (us_history, "US Treasury par yield curve"), "de": (de_history, "Bundesbank Svensson curve"),
+    jobs = {"us": (None, "US Treasury yields via FRED"), "de": (de_history, "Bundesbank Svensson curve"),
             "uk": (None, "Bank of England fitted gilt curve")}
     for c, (fn, src) in jobs.items():
         prev = old.get(c, {}).get("hist")
         try:
-            h = uk_history(unpack(prev)) if c == "uk" else fn()
+            h = uk_history(unpack(prev)) if c == "uk" else us_history(unpack(prev)) if c == "us" else fn()
             if len(h) < 50:
                 raise RuntimeError("too little history")
             hist = pack(h, src)

@@ -454,7 +454,83 @@ def in_cross_asset_hours(t):
     return lt.weekday() < 5 and 7 <= lt.hour < 22
 
 
+# ---------------------------------------------------------------------------------------------
+# Catch-up: GitHub often starts once- or twice-a-day jobs many hours late, or skips them (on
+# Mon 30 Nov 2026 the 16:45 Yield Curves run started at 07:17 the next morning and the 22:40
+# Release Playback run never started). This check runs every 15 minutes on its own chain, so it
+# reads each job's schedule from its workflow file and, if a scheduled time passed more than
+# CATCHUP_GRACE minutes ago and no run has started since, starts the job itself. A late GitHub
+# run that turns up afterwards is harmless: the jobs just fetch and save the latest data again.
+# Hourly schedules (calendar, cross-asset, this check) are left alone: they keep themselves going.
+# ---------------------------------------------------------------------------------------------
+CATCHUP_GRACE = 20
+WF_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "workflows")
+CAUGHT_UP = {}  # workflow -> scheduled time this check last started it for
+
+
+def _cron_field(spec, lo, hi):
+    vals = set()
+    for part in spec.split(","):
+        if part == "*":
+            vals.update(range(lo, hi + 1))
+        elif "-" in part:
+            a, b = part.split("-")
+            vals.update(range(int(a), int(b) + 1))
+        else:
+            vals.add(int(part))
+    return vals
+
+
+def daily_crons(wf):
+    """(minute, hour, set of cron weekdays 0-6 Sun-Sat) for each fixed-time schedule in a workflow."""
+    try:
+        text = open(os.path.join(WF_DIR, wf)).read()
+    except OSError:
+        return []
+    out = []
+    for m in re.finditer(r'cron:\s*"([^"]+)"', text):
+        f = m.group(1).split()
+        if len(f) != 5 or not f[0].isdigit() or not f[1].isdigit() or f[2] != "*" or f[3] != "*":
+            continue
+        dows = {d % 7 for d in _cron_field(f[4], 0, 7)}
+        out.append((int(f[0]), int(f[1]), dows))
+    return out
+
+
+def last_slot(wf, now):
+    """The latest scheduled start of wf that is at least CATCHUP_GRACE minutes ago (UTC)."""
+    best = None
+    cutoff = now - timedelta(minutes=CATCHUP_GRACE)
+    for minute, hour, dows in daily_crons(wf):
+        for back in range(8):
+            day = (cutoff - timedelta(days=back)).date()
+            t = datetime(day.year, day.month, day.day, hour, minute, tzinfo=timezone.utc)
+            if t <= cutoff and (day.weekday() + 1) % 7 in dows:
+                if best is None or t > best:
+                    best = t
+                break
+    return best
+
+
+def catch_up(wf):
+    slot = last_slot(wf, now_utc())
+    if slot is None or CAUGHT_UP.get(wf) == slot:
+        return
+    runs = api("GET", "/actions/workflows/%s/runs?branch=main&per_page=3" % wf).get("workflow_runs", [])
+    if runs and parse_ts(runs[0]["created_at"]) >= slot - timedelta(minutes=1):
+        return  # a run has started since the scheduled time
+    print("  %s: GitHub hasn't started the %s London run yet: starting it" % (wf, london(slot)))
+    if not DRY:
+        api("POST", "/actions/workflows/%s/dispatches" % wf, {"ref": "main"})
+    CAUGHT_UP[wf] = slot
+
+
 def job_checks(area, problems):
+    for wf in area.get("workflows", []):
+        try:
+            catch_up(wf)
+        except Exception as e:
+            print("  (could not check the schedule of %s: %s)" % (wf, e))
     for wf in area.get("workflows", []):
         try:
             r = last_finished_run(wf)
