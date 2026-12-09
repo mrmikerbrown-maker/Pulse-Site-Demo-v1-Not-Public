@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-08T20:52:17Z",
+ "generated": "2026-12-09T04:57:36Z",
  "demo": false,
  "history_start": "2019-01-01",
  "banks": [
@@ -662,7 +662,7 @@
    "name": "Reserve Bank of Australia",
    "rate_name": "Cash rate target",
    "rate": 4.85,
-   "asof": "2026-12-07",
+   "asof": "2026-12-08",
    "last": {
     "date": "2026-12-08",
     "bp": null,
@@ -799,7 +799,7 @@
      4.85
     ],
     [
-     "2026-12-07",
+     "2026-12-08",
      4.85
     ]
    ],
@@ -814,22 +814,26 @@
    "rate": 2.75,
    "asof": "2026-11-27",
    "last": {
+    "date": "2026-12-09",
+    "bp": null,
+    "kind": "pending"
+   },
+   "prev": {
     "date": "2026-10-28",
     "bp": 0,
     "kind": "hold"
    },
-   "prev": null,
    "next": {
-    "utc": "2026-12-09T01:00:00Z",
+    "utc": "2027-02-10T01:00:00Z",
     "approx": false
    },
    "upcoming": [
-    "2026-12-09T01:00:00Z",
     "2027-02-10T01:00:00Z",
     "2027-03-17T01:00:00Z",
     "2027-05-05T02:00:00Z",
     "2027-06-16T02:00:00Z",
-    "2027-08-04T02:00:00Z"
+    "2027-08-04T02:00:00Z",
+    "2027-09-15T02:00:00Z"
    ],
    "steps": [
     [
@@ -1211,9 +1215,9 @@
   "OK   CAD  own feed: 2.5% as of 2026-12-07",
   "OK   CAD  BoC       2.5% as of 2026-12-07 (own feed), last: {'date': '2026-10-28', 'bp': 25, 'kind': 'hike'}",
   "NOTE CAD: meeting dates in config.json run out on 2026-12-09, add the next year's",
-  "OK   AUD  own feed: 4.85% as of 2026-12-07",
-  "OK   AUD  RBA       4.85% as of 2026-12-07 (own feed), last: {'date': '2026-12-08', 'bp': None, 'kind': 'pending'}",
-  "OK   NZD  RBNZ      2.75% as of 2026-11-27 (BIS NZ), last: {'date': '2026-10-28', 'bp': 0, 'kind': 'hold'}",
+  "OK   AUD  own feed: 4.85% as of 2026-12-08",
+  "OK   AUD  RBA       4.85% as of 2026-12-08 (own feed), last: {'date': '2026-12-08', 'bp': None, 'kind': 'pending'}",
+  "OK   NZD  RBNZ      2.75% as of 2026-11-27 (BIS NZ), last: {'date': '2026-12-09', 'bp': None, 'kind': 'pending'}",
   "OK   NOK  own feed: 4.5% as of 2026-12-07",
   "OK   NOK  Norges    4.5% as of 2026-12-07 (own feed), last: {'date': '2026-11-05', 'bp': 0, 'kind': 'hold'}",
   "OK   SEK  own feed: 2.0% as of 2026-12-08",
