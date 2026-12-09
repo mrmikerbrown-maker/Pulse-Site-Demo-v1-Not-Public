@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-09T04:57:36Z",
+ "generated": "2026-12-09T06:58:10Z",
  "demo": false,
  "history_start": "2019-01-01",
  "banks": [
@@ -1092,7 +1092,7 @@
    "name": "Sveriges Riksbank",
    "rate_name": "Policy rate",
    "rate": 2.0,
-   "asof": "2026-12-08",
+   "asof": "2026-12-09",
    "last": {
     "date": "2026-11-11",
     "bp": 25,
@@ -1193,7 +1193,7 @@
      2.0
     ],
     [
-     "2026-12-08",
+     "2026-12-09",
      2.0
     ]
    ],
@@ -1220,7 +1220,7 @@
   "OK   NZD  RBNZ      2.75% as of 2026-11-27 (BIS NZ), last: {'date': '2026-12-09', 'bp': None, 'kind': 'pending'}",
   "OK   NOK  own feed: 4.5% as of 2026-12-07",
   "OK   NOK  Norges    4.5% as of 2026-12-07 (own feed), last: {'date': '2026-11-05', 'bp': 0, 'kind': 'hold'}",
-  "OK   SEK  own feed: 2.0% as of 2026-12-08",
-  "OK   SEK  Riksbank  2.0% as of 2026-12-08 (own feed), last: {'date': '2026-11-11', 'bp': 25, 'kind': 'hike', 'unscheduled': True}"
+  "OK   SEK  own feed: 2.0% as of 2026-12-09",
+  "OK   SEK  Riksbank  2.0% as of 2026-12-09 (own feed), last: {'date': '2026-11-11', 'bp': 25, 'kind': 'hike', 'unscheduled': True}"
  ]
 }
