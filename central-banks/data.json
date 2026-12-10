@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-10T06:58:56Z",
+ "generated": "2026-12-10T08:57:30Z",
  "demo": false,
  "history_start": "2019-01-01",
  "banks": [
@@ -458,17 +458,20 @@
    "rate": 0.0,
    "asof": "2026-12-04",
    "last": {
+    "date": "2026-12-10",
+    "bp": null,
+    "kind": "pending"
+   },
+   "prev": {
     "date": "2026-09-24",
     "bp": 0,
     "kind": "hold"
    },
-   "prev": null,
    "next": {
-    "utc": "2026-12-10T08:30:00Z",
+    "utc": "2027-03-18T08:30:00Z",
     "approx": false
    },
    "upcoming": [
-    "2026-12-10T08:30:00Z",
     "2027-03-18T08:30:00Z",
     "2027-06-24T07:30:00Z",
     "2027-09-23T07:30:00Z",
@@ -953,7 +956,7 @@
    "name": "Norges Bank",
    "rate_name": "Policy rate",
    "rate": 4.5,
-   "asof": "2026-12-08",
+   "asof": "2026-12-09",
    "last": {
     "date": "2026-11-05",
     "bp": 0,
@@ -1074,7 +1077,7 @@
      4.5
     ],
     [
-     "2026-12-08",
+     "2026-12-09",
      4.5
     ]
    ],
@@ -1087,7 +1090,7 @@
    "name": "Sveriges Riksbank",
    "rate_name": "Policy rate",
    "rate": 2.0,
-   "asof": "2026-12-09",
+   "asof": "2026-12-10",
    "last": {
     "date": "2026-11-11",
     "bp": 25,
@@ -1188,7 +1191,7 @@
      2.0
     ],
     [
-     "2026-12-09",
+     "2026-12-10",
      2.0
     ]
    ],
@@ -1206,16 +1209,16 @@
   "OK   GBP  BoE       4.0% as of 2026-12-08 (own feed), last: {'date': '2026-11-05', 'bp': 25, 'kind': 'hike'}",
   "OK   JPY  BoJ       1.25% as of 2026-12-01 (BIS JP), last: {'date': '2026-10-30', 'bp': 0, 'kind': 'hold'}",
   "OK   CHF  own feed: 0.0% as of 2026-12-04",
-  "OK   CHF  SNB       0.0% as of 2026-12-04 (own feed), last: {'date': '2026-09-24', 'bp': 0, 'kind': 'hold'}",
+  "OK   CHF  SNB       0.0% as of 2026-12-04 (own feed), last: {'date': '2026-12-10', 'bp': None, 'kind': 'pending'}",
   "OK   CAD  own feed: 2.5% as of 2026-12-08",
   "OK   CAD  BoC       2.5% as of 2026-12-08 (own feed), last: {'date': '2026-12-09', 'bp': None, 'kind': 'pending'}",
   "NOTE CAD: meeting dates in config.json run out on 2026-12-09, add the next year's",
   "OK   AUD  own feed: 4.85% as of 2026-12-09",
   "OK   AUD  RBA       4.85% as of 2026-12-09 (own feed), last: {'date': '2026-12-08', 'bp': 0, 'kind': 'hold'}",
   "OK   NZD  RBNZ      2.75% as of 2026-11-27 (BIS NZ), last: {'date': '2026-12-09', 'bp': None, 'kind': 'pending'}",
-  "OK   NOK  own feed: 4.5% as of 2026-12-08",
-  "OK   NOK  Norges    4.5% as of 2026-12-08 (own feed), last: {'date': '2026-11-05', 'bp': 0, 'kind': 'hold'}",
-  "OK   SEK  own feed: 2.0% as of 2026-12-09",
-  "OK   SEK  Riksbank  2.0% as of 2026-12-09 (own feed), last: {'date': '2026-11-11', 'bp': 25, 'kind': 'hike', 'unscheduled': True}"
+  "OK   NOK  own feed: 4.5% as of 2026-12-09",
+  "OK   NOK  Norges    4.5% as of 2026-12-09 (own feed), last: {'date': '2026-11-05', 'bp': 0, 'kind': 'hold'}",
+  "OK   SEK  own feed: 2.0% as of 2026-12-10",
+  "OK   SEK  Riksbank  2.0% as of 2026-12-10 (own feed), last: {'date': '2026-11-11', 'bp': 25, 'kind': 'hike', 'unscheduled': True}"
  ]
 }
