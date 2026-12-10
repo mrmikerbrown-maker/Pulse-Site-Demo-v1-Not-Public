@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-09T21:30:06Z",
+ "generated": "2026-12-10T06:58:56Z",
  "demo": false,
  "history_start": "2019-01-01",
  "banks": [
@@ -661,17 +661,13 @@
    "name": "Reserve Bank of Australia",
    "rate_name": "Cash rate target",
    "rate": 4.85,
-   "asof": "2026-12-08",
+   "asof": "2026-12-09",
    "last": {
     "date": "2026-12-08",
-    "bp": null,
-    "kind": "pending"
+    "bp": 0,
+    "kind": "hold"
    },
-   "prev": {
-    "date": "2026-11-03",
-    "bp": 25,
-    "kind": "hike"
-   },
+   "prev": null,
    "next": {
     "utc": "2027-02-09T03:30:00Z",
     "approx": false
@@ -798,7 +794,7 @@
      4.85
     ],
     [
-     "2026-12-08",
+     "2026-12-09",
      4.85
     ]
    ],
@@ -1214,8 +1210,8 @@
   "OK   CAD  own feed: 2.5% as of 2026-12-08",
   "OK   CAD  BoC       2.5% as of 2026-12-08 (own feed), last: {'date': '2026-12-09', 'bp': None, 'kind': 'pending'}",
   "NOTE CAD: meeting dates in config.json run out on 2026-12-09, add the next year's",
-  "OK   AUD  own feed: 4.85% as of 2026-12-08",
-  "OK   AUD  RBA       4.85% as of 2026-12-08 (own feed), last: {'date': '2026-12-08', 'bp': None, 'kind': 'pending'}",
+  "OK   AUD  own feed: 4.85% as of 2026-12-09",
+  "OK   AUD  RBA       4.85% as of 2026-12-09 (own feed), last: {'date': '2026-12-08', 'bp': 0, 'kind': 'hold'}",
   "OK   NZD  RBNZ      2.75% as of 2026-11-27 (BIS NZ), last: {'date': '2026-12-09', 'bp': None, 'kind': 'pending'}",
   "OK   NOK  own feed: 4.5% as of 2026-12-08",
   "OK   NOK  Norges    4.5% as of 2026-12-08 (own feed), last: {'date': '2026-11-05', 'bp': 0, 'kind': 'hold'}",
