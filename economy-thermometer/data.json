@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-10T07:33:00Z",
+ "generated": "2026-12-10T23:26:19Z",
  "demo": false,
  "schema": 3,
  "history_years": 10,
@@ -12524,12 +12524,12 @@
     "stale": false
    },
    "rate": {
-    "value": 4.6,
-    "asof": "2026-10",
-    "asof_label": "Oct 2026",
+    "value": 4.85,
+    "asof": "2026-11",
+    "asof_label": "Nov 2026",
     "last_change": {
-     "asof": "2026-09",
-     "asof_label": "Sep 2026",
+     "asof": "2026-11",
+     "asof_label": "Nov 2026",
      "bp": 25
     },
     "since_label": "Jan 2021",
@@ -13735,8 +13735,8 @@
    },
    "rate": {
     "value": 2.75,
-    "asof": "2026-10",
-    "asof_label": "Oct 2026",
+    "asof": "2026-11",
+    "asof_label": "Nov 2026",
     "last_change": {
      "asof": "2026-09",
      "asof_label": "Sep 2026",
