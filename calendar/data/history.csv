@@ -263,3 +263,11 @@ tv1001660738503,2026-12-10T13:30:00Z,US,Inflation Rate MoM,Nov,-0.1,-0.1,0.4,%,,
 tv1001660738508,2026-12-10T13:30:00Z,US,Inflation Rate YoY,Nov,3.7,3.7,3.7,%,,key
 tv1001695589002,2026-12-10T13:30:00Z,US,Initial Jobless Claims,w/o Nov 30,193,191,181,,K,medium
 tv1001662451101,2026-12-10T19:00:00Z,US,Monthly Budget Statement,Nov,-183,-250,-404,$,B,medium
+tv1001660246503,2026-12-11T07:00:00Z,GB,GDP 3-Month Avg,Oct,0.6,0.6,0.7,%,,medium
+tv1001660246504,2026-12-11T07:00:00Z,GB,GDP MoM,Oct,0,0.1,0.2,%,,key
+tv1001660246513,2026-12-11T07:00:00Z,GB,Goods Trade Balance,Oct,-22.373,-20.9,-22.291,£,B,medium
+tv1001660246506,2026-12-11T07:00:00Z,GB,Industrial Production MoM,Oct,0.3,0,0.3,%,,medium
+tv1001660246508,2026-12-11T07:00:00Z,GB,Manufacturing Production MoM,Oct,-0.4,-0.1,0.7,%,,medium
+tv1001660246511,2026-12-11T07:00:00Z,GB,Services Output MoM,Oct,-0.1,0.1,0.2,%,,medium
+tv1001660246512,2026-12-11T07:00:00Z,GB,Services Output YoY,Oct,2.5,2.7,2.2,%,,medium
+tv1001661515102,2026-12-11T07:00:00Z,SE,Core Inflation Rate YoY,Nov,0.2,0.2,0.1,%,,medium
