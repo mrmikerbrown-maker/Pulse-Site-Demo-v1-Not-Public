@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-11T10:31:05Z",
+ "generated": "2026-12-11T21:04:46Z",
  "demo": false,
  "history_start": "2019-01-01",
  "banks": [
@@ -8,25 +8,25 @@
    "short": "Fed",
    "name": "Federal Reserve",
    "rate_name": "Fed funds target range",
-   "rate": 4.0,
-   "asof": "2026-11-27",
+   "rate": 4.25,
+   "asof": "2026-12-11",
    "last": {
-    "date": "2026-10-28",
-    "bp": 0,
-    "kind": "hold"
+    "date": "2026-12-09",
+    "bp": 25,
+    "kind": "hike"
    },
    "prev": null,
    "next": {
-    "utc": "2026-12-09T19:00:00Z",
+    "utc": "2027-01-27T19:00:00Z",
     "approx": false
    },
    "upcoming": [
-    "2026-12-09T19:00:00Z",
     "2027-01-27T19:00:00Z",
     "2027-03-17T18:00:00Z",
     "2027-04-28T18:00:00Z",
     "2027-06-09T18:00:00Z",
-    "2027-07-28T18:00:00Z"
+    "2027-07-28T18:00:00Z",
+    "2027-09-15T18:00:00Z"
    ],
    "steps": [
     [
@@ -126,14 +126,17 @@
      4.0
     ],
     [
-     "2026-11-27",
-     4.0
+     "2026-12-10",
+     4.25
+    ],
+    [
+     "2026-12-11",
+     4.25
     ]
    ],
    "last_meeting_on_file": "2027-12-08",
-   "lower": 3.75,
-   "source": "FRED DFEDTARU",
-   "stale": true
+   "lower": 4.0,
+   "source": "FRED DFEDTARU"
   },
   {
    "code": "EUR",
@@ -141,7 +144,7 @@
    "name": "European Central Bank",
    "rate_name": "Deposit facility rate",
    "rate": 2.5,
-   "asof": "2026-11-27",
+   "asof": "2026-12-11",
    "last": {
     "date": "2026-10-29",
     "bp": 0,
@@ -250,13 +253,12 @@
      2.5
     ],
     [
-     "2026-11-27",
+     "2026-12-11",
      2.5
     ]
    ],
    "last_meeting_on_file": "2027-12-16",
-   "source": "FRED ECBDFR",
-   "stale": true
+   "source": "FRED ECBDFR"
   },
   {
    "code": "GBP",
@@ -539,18 +541,14 @@
    "short": "BoC",
    "name": "Bank of Canada",
    "rate_name": "Overnight rate target",
-   "rate": 2.5,
-   "asof": "2026-12-09",
+   "rate": 2.75,
+   "asof": "2026-12-10",
    "last": {
     "date": "2026-12-09",
-    "bp": null,
-    "kind": "pending"
-   },
-   "prev": {
-    "date": "2026-10-28",
     "bp": 25,
     "kind": "hike"
    },
+   "prev": null,
    "next": null,
    "upcoming": [],
    "steps": [
@@ -651,8 +649,12 @@
      2.5
     ],
     [
-     "2026-12-09",
-     2.5
+     "2026-12-10",
+     2.75
+    ],
+    [
+     "2026-12-10",
+     2.75
     ]
    ],
    "last_meeting_on_file": "2026-12-09",
@@ -1201,17 +1203,15 @@
  ],
  "log": [
   "OK   BIS policy rates (AU, CA, CH, GB, JP, NO, NZ, SE)",
-  "FAIL USD: could not fetch https://fred.stlouisfed.org/graph/fredgraph.csv?id=DFEDTARU&cosd=2019-01-01 (The read operation timed out)",
-  "     USD: kept yesterday's figures",
-  "FAIL EUR: could not fetch https://fred.stlouisfed.org/graph/fredgraph.csv?id=ECBDFR&cosd=2019-01-01 (The read operation timed out)",
-  "     EUR: kept yesterday's figures",
+  "OK   USD  Fed       4.25% as of 2026-12-11 (FRED DFEDTARU), last: {'date': '2026-12-09', 'bp': 25, 'kind': 'hike'}",
+  "OK   EUR  ECB       2.5% as of 2026-12-11 (FRED ECBDFR), last: {'date': '2026-10-29', 'bp': 0, 'kind': 'hold'}",
   "OK   GBP  own feed: 4.0% as of 2026-12-10",
   "OK   GBP  BoE       4.0% as of 2026-12-10 (own feed), last: {'date': '2026-11-05', 'bp': 25, 'kind': 'hike'}",
   "OK   JPY  BoJ       1.25% as of 2026-12-08 (BIS JP), last: {'date': '2026-10-30', 'bp': 0, 'kind': 'hold'}",
   "OK   CHF  own feed: 0.0% as of 2026-12-04",
   "OK   CHF  SNB       0.0% as of 2026-12-08 (BIS CH), last: {'date': '2026-12-10', 'bp': None, 'kind': 'pending'}",
-  "OK   CAD  own feed: 2.5% as of 2026-12-09",
-  "OK   CAD  BoC       2.5% as of 2026-12-09 (own feed), last: {'date': '2026-12-09', 'bp': None, 'kind': 'pending'}",
+  "OK   CAD  own feed: 2.75% as of 2026-12-10",
+  "OK   CAD  BoC       2.75% as of 2026-12-10 (own feed), last: {'date': '2026-12-09', 'bp': 25, 'kind': 'hike'}",
   "NOTE CAD: meeting dates in config.json run out on 2026-12-09, add the next year's",
   "OK   AUD  own feed: 4.85% as of 2026-12-10",
   "OK   AUD  RBA       4.85% as of 2026-12-10 (own feed), last: {'date': '2026-12-08', 'bp': 0, 'kind': 'hold'}",
